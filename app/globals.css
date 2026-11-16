@@ -12,6 +12,15 @@
   --font-mono: var(--font-geist-mono);
 }
 
+@theme {
+  --color-red-main: #99331A;
+  --color-orange-dark: #842C16;
+  --color-orange-light: #FFFBF9;
+  --color-grey-light: #F5F5F5;
+  --color-grey-dark: #565656;
+  --color-black: #0D0D0D;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #ededed;
