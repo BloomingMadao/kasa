@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-    title: "Page d'accueil"
+    title: "Accueil"
 }
 
 export default function Homepage(){

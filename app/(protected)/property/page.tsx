@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 export default function Property(){
     return(
         <div>
-            <h1>La page détail logement</h1>
+            <h1>La page des logements</h1>
         </div>
     )
 }

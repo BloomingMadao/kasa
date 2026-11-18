@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: {
     default : "Kasa | Plateforme de réservation",
-    template:"Kasa | $s",
+    template:"Kasa | %s",
   },
   description: "Plateforme de réservation",
 };

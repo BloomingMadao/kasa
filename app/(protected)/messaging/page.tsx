@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 export default function Messaging(){
     return(
         <div>
-            <h1>La page d&apos;accueil</h1>
+            <h1>La page de messagerie</h1>
         </div>
     )
 }
