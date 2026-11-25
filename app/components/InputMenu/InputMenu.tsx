@@ -7,13 +7,15 @@ import { usePathname } from "next/navigation"
 type InputMenuProps = {
     children: ReactNode
     href: string
-    variant?: "default" | "secondary"
+    variant?: "default" | "secondary" | "mobile"
 }
 
 // Classes defined in globals.css (@layer components)
 const VariantClasses = {
     default: "InputMenu",
-    secondary: "InputMenu-secondary"
+    secondary: "InputMenu-secondary",
+    // Full-width row of the mobile menu (MobileNav)
+    mobile: "InputMenu-mobile"
 }
 
 // True when the link leads to the current page (or to one of its sub-pages:

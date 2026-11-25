@@ -35,13 +35,22 @@
     @apply text-red-main;
   }
 
+  /* Mobile menu row (MobileNav): Inter 24 px regular, the whole 90 px row is clickable
+     (89.5 px + the 0.5 px line of the <li>) */
+  .InputMenu-mobile {
+    @apply flex h-[89.5px] cursor-pointer items-center text-[24px] font-normal text-black transition-colors;
+  }
+
   /* Hover, keyboard focus and current page ([aria-current="page"], set by InputMenu) */
   .InputMenu:hover,
   .InputMenu:focus-visible,
   .InputMenu[aria-current="page"],
   .InputMenu-secondary:hover,
   .InputMenu-secondary:focus-visible,
-  .InputMenu-secondary[aria-current="page"] {
+  .InputMenu-secondary[aria-current="page"],
+  .InputMenu-mobile:hover,
+  .InputMenu-mobile:focus-visible,
+  .InputMenu-mobile[aria-current="page"] {
     @apply text-red-main font-[700];
   }
 
@@ -74,7 +83,7 @@
   }
 
   .button {
-    @apply inline-flex w-fit items-center justify-center gap-2.5 whitespace-nowrap rounded-[10px] bg-red-main px-8 py-2 leading-5 text-white cursor-pointer transition-colors;
+    @apply inline-flex w-fit items-center justify-center gap-2.5 whitespace-nowrap rounded-[10px] bg-red-main px-8 py-2 text-[14px] font-[500] leading-5 text-white cursor-pointer transition-colors;
   }
 
   .button:hover{
@@ -85,4 +94,9 @@
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* No page scroll behind the open mobile menu (MobileNav) */
+html:has(.mobile-menu[open]) {
+  overflow: hidden;
 }
