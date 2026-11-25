@@ -1,13 +1,6 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   /* Inter (loaded by next/font in layout.tsx) becomes the default font */
   --font-sans: var(--font-inter),Helvetica, sans-serif;
 }
@@ -115,6 +108,18 @@
     @apply text-black;
   }
 
+  /* Tag: grey-light label, grey-dark text (Inter 12 px), 5 px corners, 33 px high
+     (8 px + 17 px line + 8 px), 16 px left and right */
+  .tag {
+    @apply inline-flex w-fit items-center gap-4 whitespace-nowrap rounded-[5px] bg-grey-light px-4 py-2 text-[12px] leading-[17px] font-normal text-grey-dark;
+  }
+
+  /* "×" of the tag: black 9 px icon in a 16 px box, 16 px after the text.
+     size-6 + -m-1: the clickable area is 24 px, but it takes only 16 px in the tag */
+  .tag-delete {
+    @apply -m-1 flex size-6 shrink-0 cursor-pointer items-center justify-center text-black;
+  }
+
   /* CheckBox: the native checkbox, redrawn like the mockup.
      appearance-none removes the browser's own drawing, but the input stays a real checkbox.
      Mockup: 12 px square, 1 px grey-dark line, 2 px corners, empty inside.
@@ -177,9 +182,12 @@
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+/* Page: orange-light background (mockup), black text by default.
+   In @layer base: a class on an element (e.g. bg-white) can still override it */
+@layer base {
+  body {
+    @apply bg-orange-light text-black;
+  }
 }
 
 /* No page scroll behind the open mobile menu (MobileNav) */
