@@ -2,11 +2,12 @@ import type { ReactNode } from "react"
 import Icon, { type IconColor, type IconName } from "@/app/components/Icon/Icon"
 
 type BaseProps = {
-    // Icon of /public/Icons shown before the text (10 px gap from the mockup, see .button)
+    // Icon of /public/Icons, shown before the text (or alone)
     icon?: IconName
-    // Icon color: "current" = same color as the button's text (white)
+    // Icon color: "current" = same color as the button's text (white).
+    // When the button is disabled, the icon is black like in the mockup (see .button:disabled)
     iconColor?: IconColor
-    // "disabled": the button can't be clicked (native disabled attribute)
+    // "disabled": grey button that can't be clicked (native disabled attribute)
     variant?: "enable" | "disabled"
     // HTML type: "button" by default, "submit" to send a form
     type?: "button" | "submit" | "reset"
@@ -29,6 +30,14 @@ type IconButtonProps = BaseProps & {
 
 type ButtonProps = TextButtonProps | IconButtonProps
 
+// The 3 "Type" values of the Figma button, each with its own size (globals.css):
+// text only (.button), icon + text (.button-with-icon), icon only (.button-icon-only)
+function layoutClass(hasIcon: boolean, hasText: boolean) {
+    if (hasIcon && hasText) return "button-with-icon"
+    if (hasIcon) return "button-icon-only"
+    return ""
+}
+
 export default function Button({
     children,
     icon,
@@ -45,9 +54,14 @@ export default function Button({
             onClick={onClick}
             disabled={variant === "disabled"}
             aria-label={ariaLabel}
-            className={`button ${className}`}
+            className={`button ${layoutClass(icon !== undefined, children !== undefined)} ${className}`}
         >
-            {icon && <Icon name={icon} color={iconColor} />}
+            {/* 16 px box around the icon, like the icon frame in Figma */}
+            {icon && (
+                <span className="button-icon">
+                    <Icon name={icon} color={iconColor} />
+                </span>
+            )}
             {children}
         </button>
     )
