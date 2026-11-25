@@ -8,7 +8,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-inter: var(--font-inter);
+  /* Inter (loaded by next/font in layout.tsx) becomes the default font */
+  --font-sans: var(--font-inter),Helvetica, sans-serif;
 }
 
 @theme {
@@ -21,20 +22,50 @@
 }
 
 @layer components {
-  .InputMenu{
-    @apply
+  .InputMenu,
+  .InputMenu-secondary {
+    @apply cursor-pointer text-[14px] transition-colors font-[500];
   }
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #ededed;
-    --foreground: #0a0a0a;
+  .InputMenu {
+    @apply text-black;
+  }
+
+  .InputMenu-secondary {
+    @apply text-red-main;
+  }
+
+  /* Hover, keyboard focus and current page ([aria-current="page"], set by InputMenu) */
+  .InputMenu:hover,
+  .InputMenu:focus-visible,
+  .InputMenu[aria-current="page"],
+  .InputMenu-secondary:hover,
+  .InputMenu-secondary:focus-visible,
+  .InputMenu-secondary[aria-current="page"] {
+    @apply text-red-main font-[700];
+  }
+
+  /* Icons (Icon component): "bold" like the menu text. A thin halo in the icon's
+     own color thickens its lines (an icon file's shape can't be changed in CSS) */
+  .InputMenu:hover .icon,
+  .InputMenu:focus-visible .icon,
+  .InputMenu[aria-current="page"] .icon,
+  .InputMenu-secondary:hover .icon,
+  .InputMenu-secondary:focus-visible .icon,
+  .InputMenu-secondary[aria-current="page"] .icon {
+    filter: drop-shadow(0 0 0.4px currentColor);
+  }
+
+  .button {
+    @apply inline-flex w-fit items-center justify-center gap-2.5 whitespace-nowrap rounded-[10px] bg-red-main px-8 py-2 leading-5 text-white cursor-pointer transition-colors;
+  }
+
+  .button:hover{
+    @apply bg-orange-dark;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter),Arial, Helvetica, sans-serif;
 }
