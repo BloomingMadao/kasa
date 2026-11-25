@@ -18,13 +18,16 @@ export const metadata: Metadata = {
   description: "Plateforme de réservation",
 };
 
+// body: at least the height of the screen (min-h-dvh), in a column (flex-col).
+// The Footer has mt-auto: on a short page it is pushed to the bottom of the screen,
+// on a long page it simply comes after the content.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
       className={`${inter.variable}`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-dvh flex-col">
         <Header />
           {children}
         <Footer/>
