@@ -1,4 +1,5 @@
-import type { StaticImageData } from "next/image"
+import type { ComponentType, SVGProps } from "react"
+// With SVGR (next.config.ts), each .svg of /public/Icons is imported as a React component
 import IconBack from "@/public/Icons/Icon-back.svg"
 import IconClose from "@/public/Icons/Icon-close.svg"
 import IconDelete from "@/public/Icons/Icon-delete.svg"
@@ -24,11 +25,9 @@ const ICONS = {
 }
 
 // Colors of the @theme in globals.css (keep this list in sync with it).
-// Full class names (not `bg-${color}`): Tailwind only generates the classes
+// Full class names (not `text-${color}`): Tailwind only generates the classes
 // it finds written in full in the code.
 // "current": the color of the surrounding text, e.g. a link (follows its hover color).
-// These are text colors: the icon is painted with currentColor (see below), so the
-// "bold" halo on hover (.icon in globals.css) always has the icon's own color.
 const COLORS = {
     current: "",
     "red-main": "text-red-main",
@@ -51,26 +50,17 @@ type IconProps = {
 }
 
 // Displays an icon of /public/Icons in one of the theme colors.
-// The SVGs have their color hard-coded (#0D0D0D): with <Image>, they can't be recolored.
-// Here the file is used as a mask (its shape) and the color comes from a CSS class.
+// The SVG is drawn inline: .icon in globals.css paints it with currentColor
+// and thickens its line on hover (the colors written in the Figma files are replaced).
 // Decorative (aria-hidden): an icon-only link gets its name from a .sr-only text next to it.
-// Two spans: the outer one (.icon) carries the color and the hover "bold" filter
-// (a filter on the masked span itself would be cut off by its own mask).
 export default function Icon({ name, color, width, height }: IconProps){
-    const icon: StaticImageData = ICONS[name]
-    return(
-        <span aria-hidden="true" className={`icon inline-flex shrink-0 ${COLORS[color]}`}>
-            <span
-                className="inline-block bg-current"
-                style={{
-                    width: width ?? icon.width,
-                    height: height ?? icon.height,
-                    maskImage: `url(${icon.src})`,
-                    maskSize: "contain",
-                    maskRepeat: "no-repeat",
-                    maskPosition: "center",
-                }}
-            />
-        </span>
+    const Svg: ComponentType<SVGProps<SVGSVGElement>> = ICONS[name]
+    return (
+        <Svg
+            aria-hidden="true"
+            className={`icon shrink-0 overflow-visible ${COLORS[color]}`}
+            {...(width !== undefined && { width })}
+            {...(height !== undefined && { height })}
+        />
     )
 }

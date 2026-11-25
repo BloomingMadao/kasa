@@ -45,15 +45,32 @@
     @apply text-red-main font-[700];
   }
 
-  /* Icons (Icon component): "bold" like the menu text. A thin halo in the icon's
-     own color thickens its lines (an icon file's shape can't be changed in CSS) */
-  .InputMenu:hover .icon,
-  .InputMenu:focus-visible .icon,
-  .InputMenu[aria-current="page"] .icon,
-  .InputMenu-secondary:hover .icon,
-  .InputMenu-secondary:focus-visible .icon,
-  .InputMenu-secondary[aria-current="page"] .icon {
-    filter: drop-shadow(0 0 0.4px currentColor);
+  /* Icons (Icon component, SVGR): painted with the color of the text (currentColor),
+     instead of the colors written in the Figma files */
+  .icon > path,
+  .icon > use {
+    fill: currentColor;
+    stroke: currentColor;
+  }
+
+  /* Filled shapes: no extra line at rest. (The line of the outline icons, e.g. fav,
+     is on their masked path [mask] and keeps the width of the Figma file.) */
+  .icon > path:not([mask]),
+  .icon > use {
+    stroke-width: 0;
+    transition: stroke-width 150ms;
+  }
+
+  /* "Bold" icon like the menu text, on hover / keyboard focus / current page */
+  /* Filled icons (e.g. close): a 0.5 px line around their shapes */
+  :is(.InputMenu, .InputMenu-secondary):is(:hover, :focus-visible, [aria-current="page"]) .icon > path:not([mask]) {
+    stroke-width: 0.5px;
+  }
+
+  /* Outline icons (e.g. fav): their Figma line already goes 0.3 px past the shape,
+     so the extra line must be wider to show: 1.1 px = the 0.6 px Figma line + 0.5 px */
+  :is(.InputMenu, .InputMenu-secondary):is(:hover, :focus-visible, [aria-current="page"]) .icon > use {
+    stroke-width: 1.1px;
   }
 
   .button {
