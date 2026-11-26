@@ -4,18 +4,37 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
-type InputMenuProps = {
+type BaseProps = {
     children: ReactNode
-    href: string
-    variant?: "default" | "secondary" | "mobile"
+    variant?: "default" | "secondary" | "logout" | "mobile" | "mobile-logout"
 }
+
+// Link to a page (href)...
+type LinkMenuProps = BaseProps & {
+    href: string
+    action?: undefined
+}
+
+// ...or button that runs a Server Action (action), e.g. "Se déconnecter": action={logout}.
+// Logging out changes something on the server (the session cookies are deleted):
+// that's the job of a form button, not of a link (a link only opens a page).
+type ActionMenuProps = BaseProps & {
+    action: (formData: FormData) => void | Promise<void>
+    href?: undefined
+}
+
+type InputMenuProps = LinkMenuProps | ActionMenuProps
 
 // Classes defined in globals.css (@layer components)
 const VariantClasses = {
     default: "InputMenu",
     secondary: "InputMenu-secondary",
+    // "Se déconnecter" in the desktop Header: like default, but grey-dark
+    logout: "InputMenu InputMenu-logout",
     // Full-width row of the mobile menu (MobileNav)
-    mobile: "InputMenu-mobile"
+    mobile: "InputMenu-mobile",
+    // "Se déconnecter" in the mobile menu: same row, but grey-dark
+    "mobile-logout": "InputMenu-mobile InputMenu-logout",
 }
 
 // True when the link leads to the current page (or to one of its sub-pages:
@@ -26,22 +45,33 @@ function isCurrentPage(pathname: string, href: string) {
 }
 
 // "use client": usePathname() (the current URL) only works in a client component.
-export default function InputMenu({
-    children,
-    href,
-    variant = "default",
-}: InputMenuProps){
+// (A Server Component like Header can still give it a Server Action: action={logout})
+export default function InputMenu(props: InputMenuProps){
     const pathname = usePathname()
+    const className = VariantClasses[props.variant ?? "default"]
+
+    if (props.action) {
+        return (
+            // <form action={...}>: a click on the button runs the Server Action
+            // (it even works before the page's JavaScript has loaded).
+            // flex: the form doesn't add any space around the button
+            <form action={props.action} className="flex">
+                <button type="submit" className={className}>
+                    {props.children}
+                </button>
+            </form>
+        )
+    }
 
     return (
         <Link
-            href={href}
-            className={VariantClasses[variant]}
+            href={props.href}
+            className={className}
             // aria-current="page": screen readers announce "current page",
             // and globals.css styles the link with [aria-current="page"]
-            aria-current={isCurrentPage(pathname, href) ? "page" : undefined}
+            aria-current={isCurrentPage(pathname, props.href) ? "page" : undefined}
         >
-            {children}
+            {props.children}
         </Link>
     )
 }

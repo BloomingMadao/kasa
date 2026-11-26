@@ -5,6 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import Icon from "@/app/components/Icon/Icon"
 import InputMenu from "@/app/components/InputMenu/InputMenu"
+import { logout } from "@/app/lib/actions"
 import Logo from "@/public/image/logo-kasa-picto.svg"
 
 const LINKS = [
@@ -82,6 +83,11 @@ export default function MobileNav(){
                                 <InputMenu href={href} variant="mobile">{label}</InputMenu>
                             </li>
                         ))}
+                        {/* Not in the mockup: one more row like the links above, in grey-dark (variant "mobile-logout").
+                            A button that runs the Server Action logout (deletes the session, goes to /login) */}
+                        <li>
+                            <InputMenu action={logout} variant="mobile-logout">Se déconnecter</InputMenu>
+                        </li>
                     </ul>
                     <Link href="/property/add" className="button mt-3">Ajouter un logement</Link>
                 </nav>
