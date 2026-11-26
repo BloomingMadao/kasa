@@ -21,8 +21,7 @@ export default async function Login({ searchParams }: PageProps<"/login">){
         // 16 px inside on the left and right, 32 px above and below. Figma draws the 1 px
         // line inside the card, but in CSS the border takes 1 px: so 15 px / 31 px + the border
         <div className="flex w-full max-w-[742px] flex-col items-center gap-[38px] rounded-[10px] border-1 border-grey-light bg-white p-[80px] max-lg:px-[15px] max-lg:py-[31px]">
-            {/* No logo in the card on mobile (mockup) */}
-            <Image src={Logo} alt="Logo Kasa" className="max-lg:hidden"/>
+            <Image src={Logo} alt="Logo Kasa"/>
             <div className="flex flex-col items-center gap-[8px] max-w-[582px]">
                 {/* Mobile: 24 px title, 34 px lines (mockup) */}
                 <h1 className="text-center max-lg:text-[24px] max-lg:leading-[34px]">Heureux de vous revoir</h1>
