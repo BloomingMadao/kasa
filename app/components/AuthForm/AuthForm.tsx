@@ -7,6 +7,7 @@ import { loginAction, registerAction, type AuthFormState } from "@/app/lib/actio
 import Alert from "@/app/components/Alert/Alert"
 import Button from "@/app/components/Button/Button"
 import Input from "@/app/components/Input/Input"
+import Spinner from "@/app/components/Spinner/Spinner"
 
 export default function AuthForm({ isLogin = false }: { isLogin?: boolean }) {
     // useActionState connects the form to the Server Action:
@@ -101,15 +102,18 @@ export default function AuthForm({ isLogin = false }: { isLogin?: boolean }) {
                 />
             )}
 
-            {/* Mobile mockups: 230 px wide, 38 px under the last field (22 px gap + 16 px) */}
+            {/* Mobile mockups: 230 px wide, 38 px under the last field (22 px gap + 16 px).
+                While the form is being sent (isPending): grey disabled button (no second click),
+                the Spinner turns before the text, 10 px apart (gap of .button) */}
             <Button
                 type="submit"
                 variant={isPending ? "disabled" : "enable"}
                 className="max-lg:mt-4 max-lg:w-[230px]"
             >
+                {isPending && <Spinner />}
                 {isLogin
-                    ? (isPending ? "Connexion..." : "Se connecter")
-                    : (isPending ? "Inscription..." : "S’inscrire")}
+                    ? (isPending ? "Connexion" : "Se connecter")
+                    : (isPending ? "Inscription" : "S’inscrire")}
             </Button>
         </Form>
     )
