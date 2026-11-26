@@ -4,6 +4,7 @@ import { useState } from "react"
 import Button from "@/app/components/Button/Button"
 import Input from "@/app/components/Input/Input"
 import Tag from "@/app/components/Tag/Tag"
+import Loader from "@/app/components/Loader/Loader"
 
 // Sandbox page to try the components (not a page of the site).
 // "use client": the page keeps a state (the list of equipments) and passes functions
@@ -37,6 +38,9 @@ export default function Debug() {
                     </li>
                 ))}
             </ul>
+
+            {/* Loading indicator (also shown by app/(protected)/loading.tsx while a page loads) */}
+            <Loader />
         </main>
     )
 }

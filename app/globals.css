@@ -12,6 +12,20 @@
   --color-grey-light: #F5F5F5;
   --color-grey-dark: #565656;
   --color-black: #0D0D0D;
+
+  /* Loader (bobbing dots): "animate-bob" class. One round trip per second, smooth start and stop
+     (ease-in-out), endless. translateY(-100%): the dot goes up by its own height (12 px) */
+  --animate-bob: bob 1s ease-in-out infinite;
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-100%);
+    }
+  }
 }
 
 @layer components {
