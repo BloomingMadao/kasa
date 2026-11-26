@@ -86,15 +86,16 @@
     transition: stroke-width 150ms;
   }
 
-  /* "Bold" icon like the menu text, on hover / keyboard focus / current page */
+  /* "Bold" icon like the menu text, on hover / keyboard focus / current page
+     (also the cross of an Alert: .alert-close) */
   /* Filled icons (e.g. close): a 0.5 px line around their shapes */
-  :is(.InputMenu, .InputMenu-secondary):is(:hover, :focus-visible, [aria-current="page"]) .icon > path:not([mask]) {
+  :is(.InputMenu, .InputMenu-secondary, .alert-close):is(:hover, :focus-visible, [aria-current="page"]) .icon > path:not([mask]) {
     stroke-width: 0.5px;
   }
 
   /* Outline icons (e.g. fav): their Figma line already goes 0.3 px past the shape,
      so the extra line must be wider to show: 1.1 px = the 0.6 px Figma line + 0.5 px */
-  :is(.InputMenu, .InputMenu-secondary):is(:hover, :focus-visible, [aria-current="page"]) .icon > use {
+  :is(.InputMenu, .InputMenu-secondary, .alert-close):is(:hover, :focus-visible, [aria-current="page"]) .icon > use {
     stroke-width: 1.1px;
   }
 
@@ -143,14 +144,39 @@
     @apply -m-1 flex size-6 shrink-0 cursor-pointer items-center justify-center text-black;
   }
 
-  /* Alert: error message of a form or a page.
-     No mockup yet: theme colors (red-main text and line on white), 10 px corners like .button */
+  /* Alert (inspired by Abricot): message of a form or a page.
+     No mockup yet: white background, 1 px line and text in the color of the variant,
+     10 px corners like .button. Text on the left, optional cross on the right (top aligned) */
   .alert {
-    @apply w-full rounded-[10px] border border-red-main bg-white px-4 py-2 text-[14px] leading-5 text-red-main;
+    @apply flex w-full items-start gap-3 rounded-[10px] border bg-white px-4 py-2 text-[14px] leading-5;
   }
 
-  .alert-title {
-    @apply font-[700];
+  /* Variant "error" (default): red-main */
+  .alert-error {
+    @apply border-red-main text-red-main;
+  }
+
+  /* Variant "info": grey-dark, for a message that is not an error */
+  .alert-info {
+    @apply border-grey-dark text-grey-dark;
+  }
+
+  /* Main message: bold (600, like Abricot) */
+  .alert-message {
+    @apply font-semibold;
+  }
+
+  /* Details under the message: list with bullets */
+  .alert-errors {
+    @apply mt-1 list-disc pl-5;
+  }
+
+  /* Cross: the 9 px close icon, in the color of the text (red for an error).
+     size-6: 24 px clickable area (easier to hit, on a phone too).
+     -my-0.5: the 24 px box is centered on the first line of text (20 px high).
+     -mr-1.5: the icon closer to the right edge, like the 16 px padding on the left */
+  .alert-close {
+    @apply -my-0.5 -mr-1.5 flex size-6 shrink-0 cursor-pointer items-center justify-center;
   }
 
   /* CheckBox: the native checkbox, redrawn like the mockup.

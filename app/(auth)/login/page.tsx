@@ -30,7 +30,12 @@ export default async function Login({ searchParams }: PageProps<"/login">){
                     max-lg:hidden). Spaces around the <br>: without the <br>, the words stay apart */}
                 <p className="text-center text-[14px] max-lg:leading-5">Connectez-vous pour retrouver vos réservations, vos <br className="max-lg:hidden"/> annonces et tout ce qui rend vos séjours uniques.</p>
             </div>
-            {expired && <Alert className="max-w-[360px]">Votre session a expiré : reconnectez-vous.</Alert>}
+            {/* variant="info": grey, it's not a mistake of the user.
+                No cross: this page is a Server Component, it can't give a function (onClose) to Alert.
+                The message goes away on its own once the user is logged in */}
+            {expired && (
+                <Alert variant="info" message="Votre session a expiré&nbsp;: reconnectez-vous." className="max-w-[360px]" />
+            )}
             <AuthForm isLogin />
             {/* Mobile mockup: 20 px between the button and the links (38 px gap of the card - 18 px) */}
             <div className="flex w-full max-w-[360px] flex-col items-center gap-[12px] max-lg:-mt-[18px]">

@@ -2,8 +2,8 @@
 
 import Form from "next/form"
 import Link from "next/link"
-import { useActionState } from "react"
-import { loginAction, registerAction } from "@/app/lib/actions"
+import { useActionState, useState } from "react"
+import { loginAction, registerAction, type AuthFormState } from "@/app/lib/actions"
 import Alert from "@/app/components/Alert/Alert"
 import Button from "@/app/components/Button/Button"
 import Input from "@/app/components/Input/Input"
@@ -21,19 +21,22 @@ export default function AuthForm({ isLogin = false }: { isLogin?: boolean }) {
         isLogin ? "/login" : "/signin"
     )
 
+    // The error the user closed with the cross (same idea as Abricot).
+    // Each sending of the form returns a NEW state object: a new error is a different object
+    // from the closed one, so it shows up again.
+    const [closedState, setClosedState] = useState<AuthFormState>(undefined)
+
     return (
         // Mobile mockups (max-lg: under 1024 px): 22 px between the fields
         <Form action={formAction} className="flex w-full max-w-[360px] flex-col items-center gap-5 max-lg:gap-[22px]">
-            {/* Error message returned by the API or by the Server Action */}
-            {state && (
-                <Alert>
-                    {state.message}
-                    {state.errors.length > 0 && (
-                        <ul className="list-disc pl-5">
-                            {state.errors.map((error) => <li key={error}>{error}</li>)}
-                        </ul>
-                    )}
-                </Alert>
+            {/* Error message returned by the API or by the Server Action,
+                until the user closes it with the cross */}
+            {state && state !== closedState && (
+                <Alert
+                    message={state.message}
+                    errors={state.errors}
+                    onClose={() => setClosedState(state)}
+                />
             )}
 
             {/* Sign-up: "Nom" and "Prénom" in 2 fields, like the mockup.
