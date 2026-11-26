@@ -120,6 +120,16 @@
     @apply -m-1 flex size-6 shrink-0 cursor-pointer items-center justify-center text-black;
   }
 
+  /* Alert: error message of a form or a page.
+     No mockup yet: theme colors (red-main text and line on white), 10 px corners like .button */
+  .alert {
+    @apply w-full rounded-[10px] border border-red-main bg-white px-4 py-2 text-[14px] leading-5 text-red-main;
+  }
+
+  .alert-title {
+    @apply font-[700];
+  }
+
   /* CheckBox: the native checkbox, redrawn like the mockup.
      appearance-none removes the browser's own drawing, but the input stays a real checkbox.
      Mockup: 12 px square, 1 px grey-dark line, 2 px corners, empty inside.
@@ -186,7 +196,15 @@
    In @layer base: a class on an element (e.g. bg-white) can still override it */
 @layer base {
   body {
-    @apply bg-orange-light text-black;
+    @apply bg-orange-light text-black text-[14px];
+  }
+
+  h1{
+    @apply text-red-main font-bold text-[32px];
+  }
+
+  a{
+    @apply text-red-main;
   }
 }
 
