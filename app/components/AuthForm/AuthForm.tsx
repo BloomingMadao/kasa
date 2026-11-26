@@ -1,0 +1,113 @@
+"use client"
+
+import Form from "next/form"
+import Link from "next/link"
+import { useActionState } from "react"
+import { loginAction, registerAction } from "@/app/lib/actions"
+import Alert from "@/app/components/Alert/Alert"
+import Button from "@/app/components/Button/Button"
+import Input from "@/app/components/Input/Input"
+
+export default function AuthForm({ isLogin = false }: { isLogin?: boolean }) {
+    // useActionState connects the form to the Server Action:
+    // - state      : what the action returned (undefined at first, then the error if any)
+    // - formAction : the function to pass to the form
+    // - isPending  : true while the action is running (to disable the button)
+    // 3rd argument (permalink): the page of the form. React writes it in the HTML (action="/login"):
+    // it's where the form is sent if it's submitted before the JavaScript has loaded.
+    const [state, formAction, isPending] = useActionState(
+        isLogin ? loginAction : registerAction,
+        undefined,
+        isLogin ? "/login" : "/signin"
+    )
+
+    return (
+        // Mobile mockups (max-lg: under 1024 px): 22 px between the fields
+        <Form action={formAction} className="flex w-full max-w-[360px] flex-col items-center gap-5 max-lg:gap-[22px]">
+            {/* Error message returned by the API or by the Server Action */}
+            {state && (
+                <Alert>
+                    {state.message}
+                    {state.errors.length > 0 && (
+                        <ul className="list-disc pl-5">
+                            {state.errors.map((error) => <li key={error}>{error}</li>)}
+                        </ul>
+                    )}
+                </Alert>
+            )}
+
+            {/* Sign-up: "Nom" and "Prénom" in 2 fields, like the mockup.
+                The backend only has a "name" field: registerAction joins them ("Prénom Nom").
+                name="lastname": this is what registerAction reads with formData.get("lastname") */}
+            {!isLogin && (
+                <>
+                    <Input
+                        label="Nom"
+                        name="lastname"
+                        autoComplete="family-name"
+                        required
+                        defaultValue={state?.values.lastname}
+                    />
+                    <Input
+                        label="Prénom"
+                        name="firstname"
+                        autoComplete="given-name"
+                        required
+                        defaultValue={state?.values.firstname}
+                    />
+                </>
+            )}
+            <Input
+                label="Adresse email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                defaultValue={state?.values.email}
+            />
+            <Input
+                label="Mot de passe"
+                name="password"
+                type="password"
+                autoComplete={isLogin ? "current-password" : "new-password"}
+                required
+            />
+
+            {/* Sign-up: the terms of use must be accepted (required: the browser blocks the form
+                while the box is unchecked; registerAction checks it again on the server).
+                defaultChecked: the box stays checked when the server sends back an error.
+                self-start: on the left like in the mockup (the form centers its children).
+                <span>: the label is a flex row, so the text and its link must stay in ONE element,
+                otherwise the 10 px gap of the row would also go between "les" and the link.
+                The link: same grey as the text, underlined (mockup). No terms page yet: href="#" */}
+            {!isLogin && (
+                <Input
+                    variant="checkbox"
+                    name="terms"
+                    required
+                    defaultChecked={state?.values.terms === "on"}
+                    className="self-start"
+                    label={
+                        <span>
+                            J’accepte les{" "}
+                            <Link href="#" className="text-inherit underline underline-offset-[3px]">
+                                conditions générales d’utilisation
+                            </Link>
+                        </span>
+                    }
+                />
+            )}
+
+            {/* Mobile mockups: 230 px wide, 38 px under the last field (22 px gap + 16 px) */}
+            <Button
+                type="submit"
+                variant={isPending ? "disabled" : "enable"}
+                className="max-lg:mt-4 max-lg:w-[230px]"
+            >
+                {isLogin
+                    ? (isPending ? "Connexion..." : "Se connecter")
+                    : (isPending ? "Inscription..." : "S’inscrire")}
+            </Button>
+        </Form>
+    )
+}

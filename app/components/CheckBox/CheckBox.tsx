@@ -10,6 +10,9 @@ type BaseProps = {
     onChange?: (event: ChangeEvent<HTMLInputElement>) => void
     // ...or uncontrolled box: defaultChecked only (the browser keeps the state)
     defaultChecked?: boolean
+    // The form can't be sent while the box is unchecked (e.g. "J'accepte les conditions…"):
+    // the browser shows its own message on the box
+    required?: boolean
     // Extra classes on the outer element (e.g. margins)
     className?: string
 }
@@ -37,6 +40,7 @@ export default function CheckBox({
     checked,
     onChange,
     defaultChecked,
+    required,
     className = "",
     "aria-label": ariaLabel,
 }: CheckBoxProps) {
@@ -52,6 +56,7 @@ export default function CheckBox({
             checked={checked}
             onChange={onChange}
             defaultChecked={defaultChecked}
+            required={required}
             aria-label={ariaLabel}
             className={hasText ? "checkbox" : `checkbox ${className}`}
         />

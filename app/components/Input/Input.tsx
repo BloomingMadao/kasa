@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, type ChangeEvent, type KeyboardEvent } from "react"
+import { useId, type ChangeEvent, type KeyboardEvent, type ReactNode } from "react"
 import CheckBox from "@/app/components/CheckBox/CheckBox"
 import Icon from "@/app/components/Icon/Icon"
 
@@ -20,6 +20,9 @@ type FieldBaseProps = {
     // ...or uncontrolled field: defaultValue only (the browser keeps the text)
     defaultValue?: string
     required?: boolean
+    // Lets the browser and password managers fill in the field:
+    // "email", "name", "current-password" (login), "new-password" (sign up)…
+    autoComplete?: string
     // Extra classes on the outer element (e.g. width, margins)
     className?: string
 }
@@ -61,12 +64,16 @@ type DeleteImageInputProps = OneLineProps & {
 // Checkbox: box + its text on the right (CheckBox component)
 type CheckboxInputProps = {
     variant: "checkbox"
-    label: string
+    // Text on the right of the box: plain text ("Wifi"), or text with a link
+    // (e.g. "J'accepte les <Link>conditions générales d'utilisation</Link>")
+    label: ReactNode
     name?: string
     // Value sent with the form when the box is checked, e.g. value="wifi"
     value?: string
     checked?: boolean
     defaultChecked?: boolean
+    // The form can't be sent while the box is unchecked
+    required?: boolean
     onChange?: (event: ChangeEvent<HTMLInputElement>) => void
     className?: string
 }
@@ -93,6 +100,7 @@ export default function Input(props: InputProps) {
                 value={props.value}
                 checked={props.checked}
                 defaultChecked={props.defaultChecked}
+                required={props.required}
                 onChange={props.onChange}
                 className={`input-checkbox ${props.className ?? ""}`}
             >
@@ -117,6 +125,7 @@ export default function Input(props: InputProps) {
         value: props.value,
         defaultValue: props.defaultValue,
         required: props.required,
+        autoComplete: props.autoComplete,
     }
 
     const field =

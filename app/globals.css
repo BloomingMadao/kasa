@@ -152,9 +152,10 @@
   }
 
   /* Input, Checkbox variant: 25 px high row, box 10 px from the left edge (mockup).
+     min-h: the row grows when its text takes 2 lines (e.g. the terms of use on a narrow phone).
      The padding is inside the <label>, so it is clickable too */
   .input-checkbox {
-    @apply h-[25px] pl-2.5;
+    @apply min-h-[25px] pl-2.5;
   }
 
   /* Input: label above the field. The field takes the width of its container
@@ -203,8 +204,24 @@
     @apply text-red-main font-bold text-[32px];
   }
 
+  /* Links: red */
   a{
     @apply text-red-main;
+  }
+
+  /* Highlighted part of a link, e.g. "Inscrivez-vous" in "Pas encore de compte ? Inscrivez-vous".
+     Here and not with a class (font-medium) on the <span>: a Tailwind class always wins over
+     @layer base, so the hover rule below could never make the <span> bold */
+  a span{
+    @apply font-medium;
+  }
+
+  /* Hover on a link: the whole text in bold, its <span> included.
+     (Links with their own class, like .InputMenu or .button, keep their own style:
+     @layer components wins over @layer base) */
+  a:hover,
+  a:hover span{
+    @apply font-bold;
   }
 }
 

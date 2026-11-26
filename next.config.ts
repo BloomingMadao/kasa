@@ -1,7 +1,39 @@
 import type { NextConfig } from "next";
 
+/** Lets next/image show the images served by the backend (URL_API/uploads/…). */
+function backendImagePattern() {
+  const apiUrl = process.env.URL_API?.trim();
+  if (!apiUrl) return [];
+  const { protocol, hostname, port } = new URL(apiUrl);
+  return [
+    {
+      protocol: protocol.replace(":", "") as "http" | "https",
+      hostname,
+      port,
+      pathname: "/uploads/**",
+    },
+  ];
+}
+
 const nextConfig: NextConfig = {
   /* config options here */
+  images: {
+    remotePatterns: [
+      // Images of the backend's seed (data/properties.json), also used by the mock data
+      {
+        protocol: "https",
+        hostname: "s3-eu-west-1.amazonaws.com",
+        pathname: "/course.oc-static.com/projects/front-end-kasa-project/**",
+      },
+      // Images "uploaded" in mock mode (app/lib/mock-api.ts)
+      { protocol: "https", hostname: "picsum.photos", pathname: "/seed/**" },
+      // Images uploaded to the backend
+      ...backendImagePattern(),
+    ],
+    // Next 16 refuses by default to optimize an image served from a local address
+    // (localhost). Allowed in development only, for the local backend.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
+  },
   turbopack: {
     rules: {
       "*.css": {
