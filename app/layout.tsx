@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import Header from "./components/Header/Header";
-import Footer from "./components/Footer/Footer";
 import "./globals.css";
 
 const inter = Inter({
@@ -18,9 +16,11 @@ export const metadata: Metadata = {
   description: "Plateforme de réservation",
 };
 
+// Root layout: shared by EVERY page (html, body, font, global CSS).
+// No Header/Footer here: a nested layout can add things around a page, but it can never
+// remove what a parent layout shows. So Header/Footer are in (protected)/layout.tsx,
+// and the (auth) pages (login, signin) don't have them.
 // body: at least the height of the screen (min-h-dvh), in a column (flex-col).
-// The Footer has mt-auto: on a short page it is pushed to the bottom of the screen,
-// on a long page it simply comes after the content.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -28,9 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable}`}
     >
       <body className="flex min-h-dvh flex-col">
-        <Header />
-          {children}
-        <Footer/>
+        {children}
       </body>
 
     </html>
