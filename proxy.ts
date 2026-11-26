@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 
 // Pages accessible without being logged in
-const publicRoutes = ["/login", "/signin","/debug"]
+const publicRoutes = ["/login", "/signin", "debug"]
 
 /**
  * Runs before every page (Next 16: proxy.ts replaces middleware.ts, at the root of the project).
