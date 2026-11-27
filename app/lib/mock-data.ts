@@ -31,7 +31,7 @@ export const MOCK_PASSWORD = "secret123";
 
 /** Simulated delay (in milliseconds) to mimic network response time.
  *  Set 0 for instant responses, or 2000 to test your "loading" states. */
-export const MOCK_DELAY_MS = 500;
+export const MOCK_DELAY_MS = 2000;
 
 // Images of the seed: hosted by OpenClassrooms (allowed in next.config.ts for next/image)
 const s3 = (file: string) =>
