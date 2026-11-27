@@ -144,6 +144,19 @@
     @apply -m-1 flex size-6 shrink-0 cursor-pointer items-center justify-center text-black;
   }
 
+  /* FavoriteButton: 32 px square, 5 px corners (same size as .button-icon-only), heart centered.
+     Not a favorite (mockup "Property 1"): grey-light background.
+     No hover color: not in the mockup (and the outline of fav-off.svg is grey-light,
+     the color of this background: on another background, it would show) */
+  .favorite {
+    @apply flex size-8 cursor-pointer items-center justify-center rounded-[5px] bg-grey-light;
+  }
+
+  /* Favorite (aria-pressed="true", mockup "Property 11"): red-main background */
+  .favorite[aria-pressed="true"] {
+    @apply bg-red-main;
+  }
+
   /* Alert (inspired by Abricot): message of a form or a page.
      No mockup yet: white background, 1 px line and text in the color of the variant,
      10 px corners like .button. Text on the left, optional cross on the right (top aligned) */

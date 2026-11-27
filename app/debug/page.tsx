@@ -5,6 +5,17 @@ import Button from "@/app/components/Button/Button"
 import Input from "@/app/components/Input/Input"
 import Tag from "@/app/components/Tag/Tag"
 import Loader from "@/app/components/Loader/Loader"
+import CardProperty from "@/app/components/CardProperty/CardProperty"
+import type { Property } from "@/app/lib/types"
+
+// Property to try CardProperty: the "Appartement cosy" of the data, at 100 € like the mockup
+const SAMPLE_PROPERTY: Property = {
+    id: "c67ab8a7",
+    title: "Appartement cosy",
+    location: "Ile de France - Paris 17e",
+    price_per_night: 100,
+    cover: "https://s3-eu-west-1.amazonaws.com/course.oc-static.com/projects/front-end-kasa-project/accommodation-20-1.jpg",
+}
 
 // Sandbox page to try the components (not a page of the site).
 // "use client": the page keeps a state (the list of equipments) and passes functions
@@ -41,6 +52,17 @@ export default function Debug() {
 
             {/* Loading indicator (also shown by app/(protected)/loading.tsx while a page loads) */}
             <Loader />
+
+            {/* Property cards at the mockup width (355 px): not a favorite / favorite.
+                A click on the heart really adds / removes the favorite (API or mock) */}
+            <div className="flex flex-wrap justify-center gap-5">
+                <div className="w-[355px]">
+                    <CardProperty property={SAMPLE_PROPERTY} />
+                </div>
+                <div className="w-[355px]">
+                    <CardProperty property={SAMPLE_PROPERTY} isFavorite />
+                </div>
+            </div>
         </main>
     )
 }
