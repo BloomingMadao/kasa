@@ -75,7 +75,7 @@ export default async function Homepage(){
                     height={1080}
                     sizes="(max-width: 1023px) 100vw, 1115px"
                     loading="eager"
-                    alt="Image de bâtiment"
+                    alt="maison prairie "
                     className="aspect-[1115/458] h-auto w-full rounded-[20px] object-cover max-lg:aspect-auto max-lg:h-[458px]"
                 />
             </div>
