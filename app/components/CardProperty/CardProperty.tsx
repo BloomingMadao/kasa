@@ -21,9 +21,9 @@ export default function CardProperty({ property, isFavorite = false, eager = fal
         // relative: for the link stretched over the whole card, and for the heart.
         // overflow-hidden: the photo follows the 10 px corners
         <article className="relative flex w-full flex-col overflow-hidden rounded-[10px] bg-white">
-            {/* Photo: 355 × 376 in the mockup. aspect-[355/376]: the same shape at any width.
-                bg-grey-light: shown if the property has no photo */}
-            <div className="relative aspect-[355/376] bg-grey-light">
+            {/* Photo: always 376 px high (mockups: 355 × 376 on desktop, 358 × 376 on mobile),
+                as wide as the card. bg-grey-light: shown if the property has no photo */}
+            <div className="relative h-[376px] bg-grey-light">
                 {property.cover && (
                     <Image
                         src={property.cover}
@@ -57,21 +57,22 @@ export default function CardProperty({ property, isFavorite = false, eager = fal
                     A screen reader just announces "Appartement cosy, link".
                     h2: each card is a section of the page (the h1).
                     text-black: black like the mockup (links are red-main by default, see globals.css).
-                    line-clamp-2: 2 lines max, then "…" (long titles) */}
-                <h2 className="line-clamp-2 text-[18px] font-medium">
+                    leading-[26px]: 26 px per line (mockup: a 2-line title pushes the location down by 26 px).
+                    line-clamp-2: 2 lines max, then "…" (longer titles) */}
+                <h2 className="line-clamp-2 text-[18px] leading-[26px] font-medium">
                     <Link href={`/property/${property.id}`} className="text-black after:absolute after:inset-0">
                         {property.title}
                     </Link>
                 </h2>
 
-                {/* Location: grey-dark, 1 line max */}
+                {/* Location: grey-dark, 20 px line, 8 px under the title, 1 line max */}
                 {property.location && (
-                    <p className="mt-1.5 truncate text-grey-dark">{property.location}</p>
+                    <p className="mt-2 truncate leading-5 text-grey-dark">{property.location}</p>
                 )}
 
                 {/* Price: "100€" in black (medium), then "par nuit" in grey-dark, 8 px apart (mockup).
                     toLocaleString("fr-FR"): 1200 → "1 200" */}
-                <p className="mt-auto flex items-baseline gap-2">
+                <p className="mt-auto flex items-baseline gap-2 leading-5">
                     <span className="font-medium">{property.price_per_night.toLocaleString("fr-FR")}€</span>
                     <span className="text-grey-dark">par nuit</span>
                 </p>
