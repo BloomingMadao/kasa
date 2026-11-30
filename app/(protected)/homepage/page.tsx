@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Alert from "@/app/components/Alert/Alert"
 import CardProperty from "@/app/components/CardProperty/CardProperty"
-import { getCurrentUser, getProperties, getUserFavorites } from "@/app/lib/api"
+import { getProperties } from "@/app/lib/api"
 import ImageAccueil from "@/public/image/homepage_propery.jpg"
 export const metadata: Metadata = {
     title: "Accueil"
@@ -26,23 +26,11 @@ const STEPS = [
     },
 ]
 
-// async: the page waits for the API (properties, favorites) before it is sent to the browser.
+// async: the page waits for the API (the properties) before it is sent to the browser.
 // Meanwhile, Next.js shows app/(protected)/loading.tsx (the Loader)
 export default async function Homepage(){
-    // The logged-in user (session cookie), to know their favorites
-    const user = await getCurrentUser()
-
-    // Promise.all: the 2 requests leave at the same time (not one after the other)
-    const [propertiesResponse, favoritesResponse] = await Promise.all([
-        getProperties(),
-        user ? getUserFavorites(user.id) : null,
-    ])
-
-    // Ids of the user's favorites. Set: "is this id in it?" is instant (favoriteIds.has(id)).
-    // If the favorites can't be loaded, the hearts are just grey (the page still works)
-    const favoriteIds = new Set(
-        favoritesResponse?.success ? favoritesResponse.data.map((property) => property.id) : []
-    )
+    // The favorites are not read here: each heart reads them in FavoritesContext (localStorage)
+    const propertiesResponse = await getProperties()
 
     return(
         // <main>: the main content of the page (the (protected) layout has none: each page has its own).
@@ -95,11 +83,7 @@ export default async function Homepage(){
                     {propertiesResponse.data.map((property, index) => (
                         <li key={property.id} className="flex">
                             {/* eager: the 3 cards of the 1st row are visible without scrolling */}
-                            <CardProperty
-                                property={property}
-                                isFavorite={favoriteIds.has(property.id)}
-                                eager={index < 3}
-                            />
+                            <CardProperty property={property} eager={index < 3} />
                         </li>
                     ))}
                 </ul>
@@ -135,4 +119,4 @@ export default async function Homepage(){
             </section>
         </main>
     )
-}
+}

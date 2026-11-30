@@ -6,6 +6,7 @@ import Input from "@/app/components/Input/Input"
 import Tag from "@/app/components/Tag/Tag"
 import Loader from "@/app/components/Loader/Loader"
 import CardProperty from "@/app/components/CardProperty/CardProperty"
+import { FavoritesProvider } from "@/app/context/FavoritesContext"
 import type { Property } from "@/app/lib/types"
 
 // Property to try CardProperty: the "Appartement cosy" of the data, at 100 € like the mockup
@@ -53,16 +54,20 @@ export default function Debug() {
             {/* Loading indicator (also shown by app/(protected)/loading.tsx while a page loads) */}
             <Loader />
 
-            {/* Property cards at the mockup width (355 px): not a favorite / favorite.
-                A click on the heart really adds / removes the favorite (API or mock) */}
-            <div className="flex flex-wrap justify-center gap-5">
-                <div className="w-[355px]">
-                    <CardProperty property={SAMPLE_PROPERTY} />
+            {/* Property cards at the mockup width (355 px).
+                FavoritesProvider: the hearts need it (this page is not in (protected), which has it).
+                userId={null}: list "kasa-favorites" of localStorage, separate from the accounts' lists.
+                The 2 cards are the same property: a click on one heart changes both (shared Context) */}
+            <FavoritesProvider userId={null}>
+                <div className="flex flex-wrap justify-center gap-5">
+                    <div className="w-[355px]">
+                        <CardProperty property={SAMPLE_PROPERTY} />
+                    </div>
+                    <div className="w-[355px]">
+                        <CardProperty property={SAMPLE_PROPERTY} />
+                    </div>
                 </div>
-                <div className="w-[355px]">
-                    <CardProperty property={SAMPLE_PROPERTY} isFavorite />
-                </div>
-            </div>
+            </FavoritesProvider>
         </main>
     )
 }

@@ -6,8 +6,6 @@ import type { Property } from "@/app/lib/types"
 type CardPropertyProps = {
     // The property, as getProperties() returns it (id, title, cover, location, price_per_night...)
     property: Property
-    // Is it in the favorites of the logged-in user (the page knows it, e.g. with getUserFavorites)
-    isFavorite?: boolean
     // true for the cards visible without scrolling (the first ones of the page):
     // their photo loads at once instead of waiting (lazy loading), the page shows faster
     eager?: boolean
@@ -16,7 +14,7 @@ type CardPropertyProps = {
 // Card of a property (mockup "Card propriété": 355 × 552).
 // It takes the width of its container (the page's grid decides): at 355 px, it's the mockup.
 // No "use client": only FavoriteButton needs the browser (click), the rest is rendered on the server.
-export default function CardProperty({ property, isFavorite = false, eager = false }: CardPropertyProps) {
+export default function CardProperty({ property, eager = false }: CardPropertyProps) {
     return (
         // relative: for the link stretched over the whole card, and for the heart.
         // overflow-hidden: the photo follows the 10 px corners
@@ -40,11 +38,11 @@ export default function CardProperty({ property, isFavorite = false, eager = fal
             </div>
 
             {/* Heart: 16 px from the top and right edges (mockup).
-                z-10: above the link stretched over the card (after:absolute), so it can be clicked */}
+                z-10: above the link stretched over the card (after:absolute), so it can be clicked.
+                Red or grey: FavoriteButton reads it in FavoritesContext (localStorage) */}
             <FavoriteButton
                 propertyId={property.id}
                 propertyTitle={property.title}
-                isFavorite={isFavorite}
                 className="absolute top-4 right-4 z-10"
             />
 
