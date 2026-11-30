@@ -8,7 +8,7 @@ export default function NotFoundActions(){
     return (
         <div className="flex flex-col gap-[14px]">
             <Button onClick={() => router.push("/homepage")} className="w-[200px]">Accueil</Button>
-            <Button onClick={() => router.push("/homepage")} className="w-[200px]">Logements</Button>
+            <Button onClick={() => router.push("/about")} className="w-[200px]">Logements</Button>
         </div>
   )
 }
