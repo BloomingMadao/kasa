@@ -1,3 +1,4 @@
+import Link from "next/link"
 import type { ReactNode } from "react"
 import Icon, { type IconColor, type IconName } from "@/app/components/Icon/Icon"
 
@@ -8,7 +9,12 @@ type BaseProps = {
     // When the button is disabled, the icon is black like in the mockup (see .button:disabled)
     iconColor?: IconColor
     // "disabled": grey button that can't be clicked (native disabled attribute)
-    variant?: "enable" | "disabled"
+    // "secondary": same grey look, but clickable (e.g. "Retour aux annonces")
+    variant?: "enable" | "disabled" | "secondary"
+    // With href, the button is a link (<Link>) to this page: to go to another page,
+    // use href rather than onClick. type, onClick and "disabled" are then not used
+    // (a link can't be disabled).
+    href?: string
     // HTML type: "button" by default, "submit" to send a form
     type?: "button" | "submit" | "reset"
     onClick?: () => void
@@ -38,24 +44,27 @@ function layoutClass(hasIcon: boolean, hasText: boolean) {
     return ""
 }
 
+// Class of each variant (globals.css). "disabled" has none: .button:disabled does it
+const VARIANT_CLASSES = {
+    enable: "",
+    disabled: "",
+    secondary: "button-secondary",
+}
+
 export default function Button({
     children,
     icon,
     iconColor = "current",
     variant = "enable",
     type = "button",
+    href,
     onClick,
     className = "",
     "aria-label": ariaLabel,
 }: ButtonProps) {
-    return (
-        <button
-            type={type}
-            onClick={onClick}
-            disabled={variant === "disabled"}
-            aria-label={ariaLabel}
-            className={`button ${layoutClass(icon !== undefined, children !== undefined)} ${className}`}
-        >
+    const classes = `button ${VARIANT_CLASSES[variant]} ${layoutClass(icon !== undefined, children !== undefined)} ${className}`
+    const content = (
+        <>
             {/* 16 px box around the icon, like the icon frame in Figma */}
             {icon && (
                 <span className="button-icon">
@@ -63,6 +72,21 @@ export default function Button({
                 </span>
             )}
             {children}
+        </>
+    )
+
+    // Link: opens another page (works without JavaScript, can be opened in a new tab)
+    if (href) {
+        return (
+            <Link href={href} aria-label={ariaLabel} className={classes}>
+                {content}
+            </Link>
+        )
+    }
+
+    return (
+        <button type={type} onClick={onClick} disabled={variant === "disabled"} aria-label={ariaLabel} className={classes}>
+            {content}
         </button>
     )
 }

@@ -1,6 +1,7 @@
 import type { ComponentType, SVGProps } from "react"
 // With SVGR (next.config.ts), each .svg of /public/Icons is imported as a React component
 import IconBack from "@/public/Icons/Icon-back.svg"
+import IconChevron from "@/public/Icons/Icon-chevron.svg"
 import IconClose from "@/public/Icons/Icon-close.svg"
 import IconDelete from "@/public/Icons/Icon-delete.svg"
 import IconFav from "@/public/Icons/Icon-fav.svg"
@@ -9,11 +10,13 @@ import IconMenu from "@/public/Icons/Icon-menu.svg"
 import IconMessage from "@/public/Icons/Icon-message.svg"
 import IconPlus from "@/public/Icons/Icon-plus.svg"
 import IconSend from "@/public/Icons/Icon-send.svg"
+import IconStar from "@/public/Icons/Icon-star.svg"
 
 // All the icons of /public/Icons (exported from Figma).
 // To add one: put the .svg in /public/Icons, import it above and add it here.
 const ICONS = {
     back: IconBack,
+    chevron: IconChevron,
     close: IconClose,
     delete: IconDelete,
     fav: IconFav,
@@ -22,6 +25,7 @@ const ICONS = {
     message: IconMessage,
     plus: IconPlus,
     send: IconSend,
+    star: IconStar,
 }
 
 // Colors of the @theme in globals.css (keep this list in sync with it).

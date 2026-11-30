@@ -132,6 +132,22 @@
     @apply text-black;
   }
 
+  /* Variant "secondary": the look of the "Disabled" state (grey-light background, grey-dark text,
+     black icon), but the button stays clickable. E.g. "Retour aux annonces" (property mockup).
+     After .button:hover, so it wins: no orange-dark background.
+     Hover (not in the mockup): black text */
+  .button-secondary {
+    @apply bg-grey-light text-grey-dark;
+  }
+
+  .button-secondary:hover {
+    @apply bg-grey-light text-black;
+  }
+
+  .button-secondary .icon {
+    @apply text-black;
+  }
+
   /* Tag: grey-light label, grey-dark text (Inter 12 px), 5 px corners, 33 px high
      (8 px + 17 px line + 8 px), 16 px left and right */
   .tag {
