@@ -225,6 +225,19 @@ export const getProperty = cache(async (propertyId: string): Promise<ApiResponse
   return mapData(response, withImages);
 });
 
+/** A property with all its details, found from its slug (URL /property/appartement-cosy).
+ *  The backend only finds a property by its id (GET /api/properties/:id), but the list
+ *  (GET /api/properties) gives the slug of each property: the slug is looked up in the list,
+ *  then the property is asked with its id.
+ *  cache (React): the page and generateMetadata can both ask for it: only one lookup. */
+export const getPropertyBySlug = cache(async (slug: string): Promise<ApiResponse<PropertyDetail>> => {
+  const list = await getProperties();
+  if (!list.success) return list;
+  const found = list.data.find((property) => property.slug === slug);
+  if (!found) return { success: false, status: 404, message: errorMessage(404, "property"), error: "Property not found" };
+  return getProperty(found.id);
+});
+
 /** Create a property (owner or admin) — POST /api/properties */
 export async function createProperty(body: CreatePropertyBody): Promise<ApiResponse<PropertyDetail>> {
   if (USE_MOCK) return fromMock(mock.createProperty(await getToken(), body));

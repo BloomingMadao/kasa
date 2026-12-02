@@ -27,6 +27,7 @@ import {
   USER_COOKIE_NAME,
 } from "@/app/lib/api";
 import type { ApiError, AuthData } from "@/app/lib/types";
+import { propertyUrl } from "@/app/lib/utils";
 
 /** Role of the new accounts. "owner": every member can add a property (the Header shows
  *  "Ajouter un logement" to everyone, and the sign-up page says "partagez vos propres lieux").
@@ -279,9 +280,9 @@ export async function createPropertyAction(
   }
 
   // 7. Success: the pages that display properties will need to re-render,
-  //    then go to the page of the new property (the API returns it, with its id)
+  //    then go to the page of the new property (the API returns it, with its slug)
   revalidatePath("/", "layout");
-  redirect(`/property/${response.data.id}`);
+  redirect(propertyUrl(response.data));
 }
 
 /** What the rating action returns to the form (success OR error) */

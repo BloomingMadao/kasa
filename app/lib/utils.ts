@@ -7,7 +7,7 @@
  * ============================================================================
  */
 
-import type { Role } from "./types";
+import type { Property, Role } from "./types";
 
 // ----------------------------------------------------------------------------
 // Error messages
@@ -127,4 +127,12 @@ export function formatDate(date: string | null | undefined): string {
     year: "numeric",
     timeZone: "Europe/Paris",
   });
+}
+
+/**
+ * URL of the page of a property: /property/appartement-cosy (its slug, readable).
+ * Only the slug: the page doesn't accept an id (see app/(protected)/property/[slug]/page.tsx).
+ */
+export function propertyUrl(property: Pick<Property, "slug">): string {
+  return `/property/${encodeURIComponent(property.slug)}`;
 }

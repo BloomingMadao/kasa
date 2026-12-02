@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import FavoriteButton from "@/app/components/FavoriteButton/FavoriteButton"
 import type { Property } from "@/app/lib/types"
+import { propertyUrl } from "@/app/lib/utils"
 
 type CardPropertyProps = {
     // The property, as getProperties() returns it (id, title, cover, location, price_per_night...)
@@ -58,7 +59,7 @@ export default function CardProperty({ property, eager = false }: CardPropertyPr
                     leading-[26px]: 26 px per line (mockup: a 2-line title pushes the location down by 26 px).
                     line-clamp-2: 2 lines max, then "…" (longer titles) */}
                 <h2 className="line-clamp-2 text-[18px] leading-[26px] font-medium">
-                    <Link href={`/property/${property.id}`} className="text-black after:absolute after:inset-0">
+                    <Link href={propertyUrl(property)} className="text-black after:absolute after:inset-0">
                         {property.title}
                     </Link>
                 </h2>

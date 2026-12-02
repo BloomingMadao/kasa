@@ -12,6 +12,7 @@ import type { Property } from "@/app/lib/types"
 // Property to try CardProperty: the "Appartement cosy" of the data, at 100 € like the mockup
 const SAMPLE_PROPERTY: Property = {
     id: "c67ab8a7",
+    slug: "appartement-cosy",
     title: "Appartement cosy",
     location: "Ile de France - Paris 17e",
     price_per_night: 100,

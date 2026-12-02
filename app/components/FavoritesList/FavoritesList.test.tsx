@@ -10,14 +10,14 @@ import FavoritesList from "./FavoritesList"
 const KEY = "kasa-favorites-12"
 
 /** A property with only what the card needs */
-function property(id: string, title: string): Property {
-    return { id, title, cover: null, location: "Ile de France - Paris 17e", price_per_night: 100 }
+function property(id: string, slug: string, title: string): Property {
+    return { id, slug, title, cover: null, location: "Ile de France - Paris 17e", price_per_night: 100 }
 }
 
 const PROPERTIES = [
-    property("c67ab8a7", "Appartement cosy"),
-    property("b9123946", "Magnifique appartement proche Canal Saint Martin"),
-    property("46d188c5", "Studio de charme - Buttes Chaumont"),
+    property("c67ab8a7", "appartement-cosy", "Appartement cosy"),
+    property("b9123946", "magnifique-appartement-proche-canal-saint-martin", "Magnifique appartement proche Canal Saint Martin"),
+    property("46d188c5", "studio-de-charme-buttes-chaumont", "Studio de charme - Buttes Chaumont"),
 ]
 
 function renderList() {
@@ -44,8 +44,8 @@ describe("FavoritesList (page Vos favoris)", () => {
         for (const heart of screen.getAllByRole("button", { name: /^Mettre en favori/ })) {
             expect(heart).toHaveAttribute("aria-pressed", "true")
         }
-        // Each card leads to the page of its property
-        expect(screen.getByRole("link", { name: "Appartement cosy" })).toHaveAttribute("href", "/property/c67ab8a7")
+        // Each card leads to the page of its property (readable URL: the slug)
+        expect(screen.getByRole("link", { name: "Appartement cosy" })).toHaveAttribute("href", "/property/appartement-cosy")
     })
 
     it("sans favori, affiche un message et un lien vers les logements", () => {

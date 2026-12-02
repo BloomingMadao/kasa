@@ -7,23 +7,25 @@ import HostCard from "@/app/components/HostCard/HostCard"
 import Icon from "@/app/components/Icon/Icon"
 import PropertyGallery from "@/app/components/PropertyGallery/PropertyGallery"
 import Tag from "@/app/components/Tag/Tag"
-import { getProperty } from "@/app/lib/api"
+import { getPropertyBySlug } from "@/app/lib/api"
+
+// URL of the page: /property/<slug>, e.g. /property/appartement-cosy (see propertyUrl in lib/utils.ts)
 
 // Tab title: "Kasa | <title of the property>".
-// getProperty is wrapped in cache() (lib/api.ts): the page asks for the same property
-// right after, without a 2nd request.
-export async function generateMetadata({ params }: PageProps<"/property/[id]">): Promise<Metadata> {
-    const { id } = await params
-    const response = await getProperty(id)
+// getPropertyBySlug is wrapped in cache() (lib/api.ts): the page asks for the same property
+// right after, without new requests.
+export async function generateMetadata({ params }: PageProps<"/property/[slug]">): Promise<Metadata> {
+    const { slug } = await params
+    const response = await getPropertyBySlug(slug)
     return { title: response.success ? response.data.title : "Logement" }
 }
 
-export default async function PropertyDetailPage({ params }: PageProps<"/property/[id]">) {
-    const { id } = await params
-    const response = await getProperty(id)
+export default async function PropertyDetailPage({ params }: PageProps<"/property/[slug]">) {
+    const { slug } = await params
+    const response = await getPropertyBySlug(slug)
 
     if (!response.success) {
-        // Unknown property: the 404 page (app/not-found.tsx)
+        // No property with this slug: the 404 page (app/not-found.tsx)
         if (response.status === 404) notFound()
         // Other error (backend unreachable…): the message, with the back link
         return (
