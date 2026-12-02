@@ -18,11 +18,19 @@ type CardPropertyProps = {
 export default function CardProperty({ property, eager = false }: CardPropertyProps) {
     return (
         // relative: for the link stretched over the whole card, and for the heart.
-        // overflow-hidden: the photo follows the 10 px corners
-        <article className="relative flex w-full flex-col overflow-hidden rounded-[10px] bg-white">
+        // overflow-hidden: the photo follows the 10 px corners.
+        // Mouse over the card (not in the mockup): it rises by 4 px with the shadow of the
+        // mockups (the one of the messaging block), and its photo zooms in a little.
+        // Same thing when its link gets the keyboard focus (has-[a:focus-visible]).
+        // hover: only on screens with a mouse (Tailwind v4), so nothing stays stuck on a phone.
+        // motion-safe: no movement if the user asked their system to reduce animations
+        <article
+            className="group relative flex w-full flex-col overflow-hidden rounded-[10px] bg-white transition-[box-shadow,translate] duration-300 ease-out hover:shadow-[0px_4px_14px_3px_#0000000D] has-[a:focus-visible]:shadow-[0px_4px_14px_3px_#0000000D] motion-safe:hover:-translate-y-1 motion-safe:has-[a:focus-visible]:-translate-y-1"
+        >
             {/* Photo: always 376 px high (mockups: 355 × 376 on desktop, 358 × 376 on mobile),
-                as wide as the card. bg-grey-light: shown if the property has no photo */}
-            <div className="relative h-[376px] bg-grey-light">
+                as wide as the card. bg-grey-light: shown if the property has no photo.
+                overflow-hidden: the zoomed photo stays inside its 376 px */}
+            <div className="relative h-[376px] overflow-hidden bg-grey-light">
                 {property.cover && (
                     <Image
                         src={property.cover}
@@ -33,7 +41,7 @@ export default function CardProperty({ property, eager = false }: CardPropertyPr
                         // the whole screen on a phone, 355 px above (to adjust with the grid of the page)
                         sizes="(max-width: 768px) 100vw, 355px"
                         loading={eager ? "eager" : "lazy"}
-                        className="object-cover"
+                        className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-105 motion-safe:group-has-[a:focus-visible]:scale-105"
                     />
                 )}
             </div>
