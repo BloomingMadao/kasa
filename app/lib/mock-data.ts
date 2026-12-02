@@ -4,8 +4,10 @@
  * ============================================================================
  *  This file mimics the content of the backend's database (data/kasa.sqlite3,
  *  created from its seed data/properties.json):
- *    - the 20 properties, with the SAME ids, prices and images as in the backend,
- *      so a URL like /property/c67ab8a7 works both in mock AND for real
+ *    - the 20 properties, with the SAME ids, slugs, prices and images as in the backend,
+ *      so a URL like /property/appartement-cosy works both in mock AND for real
+ *    - + 2 demo properties (end of the list), ONLY here: an example of how the backend
+ *      makes the slugs unique. Their URLs give a 404 with the real backend
  *    - their 12 hosts (users without email or password: they can't log in)
  *    - no rating and no favorite, like the backend when it starts
  *  + 3 demo accounts to log in (the backend has none: there, sign up with /signin).
@@ -414,6 +416,50 @@ export const properties: MockProperty[] = [
     pictures: [s3("accommodation-19-1.jpg")],
     equipments: ["Wi-fi", "Équipements de base", "Micro-Ondes", "Frigo", "Baignoire"],
     tags: ["Louvre", "Marais", "Rivoli"],
+  },
+
+  // --------------------------------------------------------------------------
+  // DEMO (not in the backend): 2 properties whose title gives the same slug as
+  // "Appartement cosy" (c67ab8a7, the 1st one above).
+  // The backend makes the slug from the title (slugify): no accents, lowercase,
+  // anything other than a-z / 0-9 becomes "-". If the slug is already taken,
+  // it adds -2, then -3... (ensureUniqueSlug; uniqueSlug in mock-api.ts does the same).
+  // Their slugs are written here as the backend would give them, if these
+  // properties were created after "Appartement cosy", in this order.
+  // Photos: borrowed from other properties. Delete these 2 blocks when you no longer need them.
+  // --------------------------------------------------------------------------
+  {
+    id: "de7a0001",
+    // "Appartement cosy" → "appartement-cosy": already taken by c67ab8a7 → -2
+    slug: "appartement-cosy-2",
+    title: "Appartement cosy",
+    description: "Même titre que l’appartement cosy de Paris 17e\u00a0: le slug «\u00a0appartement-cosy\u00a0» était déjà pris, ce logement a reçu «\u00a0appartement-cosy-2\u00a0».",
+    cover: s3("accommodation-18-1.jpg"),
+    location: "Auvergne-Rhône-Alpes - Lyon 2e",
+    host_id: 13,
+    price_per_night: 95,
+    rating_avg: 0,
+    ratings_count: 0,
+    pictures: [s3("accommodation-18-1.jpg"), s3("accommodation-18-2.jpg"), s3("accommodation-18-3.jpg")],
+    equipments: ["Wi-fi", "Frigo", "Micro-Ondes"],
+    tags: ["Démo", "Slug"],
+  },
+  {
+    id: "de7a0002",
+    // "Appartement Cosy !" → capital letter and "!" removed → "appartement-cosy":
+    // taken (c67ab8a7), "appartement-cosy-2" too (de7a0001) → -3
+    slug: "appartement-cosy-3",
+    title: "Appartement Cosy !",
+    description: "Titre presque identique\u00a0: la majuscule et le «\u00a0!\u00a0» disparaissent dans le slug. «\u00a0appartement-cosy\u00a0» et «\u00a0appartement-cosy-2\u00a0» étant pris, ce logement a reçu «\u00a0appartement-cosy-3\u00a0».",
+    cover: s3("accommodation-19-1.jpg"),
+    location: "Provence-Alpes-Côte d’Azur - Marseille 7e",
+    host_id: 13,
+    price_per_night: 120,
+    rating_avg: 0,
+    ratings_count: 0,
+    pictures: [s3("accommodation-19-1.jpg")],
+    equipments: ["Wi-fi", "Baignoire"],
+    tags: ["Démo", "Slug"],
   },
 ];
 
