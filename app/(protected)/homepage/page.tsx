@@ -50,19 +50,21 @@ export default async function Homepage(){
                     <h1 className="leading-[46px] text-balance">Chez vous, partout et ailleurs</h1>
                     <p className="leading-5">Avec Kasa, vivez des séjours uniques dans des hébergements chaleureux, sélectionnés avec soin par nos hôtes.</p>
                 </div>
-
                 {/* Photo, 20 px corners. Desktop: 1115 × 458 (aspect-[1115/458]: same shape at any width).
                     Mobile: 342 × 458 (max-lg:h-[458px]).
                     width / height: the real size of the photo file (1920 × 1080), for next/image.
                     object-cover: the photo is cropped to fill the frame (not stretched).
                     sizes: width shown on screen, to download the right size of the photo.
-                    loading="eager": the first image of the page, visible at once (no lazy loading) */}
+                    loading="eager": the first image of the page, visible at once (no lazy loading).
+                    fetchPriority="high": the biggest element of the page (the LCP of Lighthouse):
+                    the browser downloads it before the other images (the photos of the cards) */}
                 <Image
                     src={ImageAccueil}
                     width={1920}
                     height={1080}
                     sizes="(max-width: 1023px) 100vw, 1115px"
                     loading="eager"
+                    fetchPriority="high"
                     alt="maison prairie "
                     className="aspect-[1115/458] h-auto w-full rounded-[20px] object-cover max-lg:aspect-auto max-lg:h-[458px]"
                 />
@@ -119,4 +121,4 @@ export default async function Homepage(){
             </section>
         </main>
     )
-}
+}

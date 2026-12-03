@@ -5,9 +5,11 @@ import Button from "@/app/components/Button/Button"
 import Collapse from "@/app/components/Collapse/Collapse"
 import HostCard from "@/app/components/HostCard/HostCard"
 import Icon from "@/app/components/Icon/Icon"
+import JsonLd from "@/app/components/JsonLd/JsonLd"
 import PropertyGallery from "@/app/components/PropertyGallery/PropertyGallery"
 import Tag from "@/app/components/Tag/Tag"
 import { getPropertyBySlug } from "@/app/lib/api"
+import { propertyJsonLd } from "@/app/lib/structured-data"
 
 // URL of the page: /property/<slug>, e.g. /property/appartement-cosy (see propertyUrl in lib/utils.ts)
 
@@ -47,6 +49,10 @@ export default async function PropertyDetailPage({ params }: PageProps<"/propert
         // Top: 102 px under the header on desktop, 10 px on mobile.
         // Bottom: 86 px (desktop) / 90 px (mobile) above the footer.
         <main className="mx-auto w-full max-w-[1002px] px-4 pt-2.5 pb-[90px] lg:pt-[102px] lg:pb-[86px]">
+            {/* The property described for search engines (schema.org Product + its Offer):
+                same data as the page below. Invisible (see app/lib/structured-data.ts) */}
+            <JsonLd data={propertyJsonLd(property)} />
+
             {/* "Retour aux annonces": the Figma button with icon, grey (variant "secondary"),
                 as a link (href).
                 Desktop: 1 px grey-light line 16 px under it, across the whole width.

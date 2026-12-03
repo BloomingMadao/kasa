@@ -3,6 +3,8 @@ import Image from "next/image"
 // Static import: Next.js reads the real size of the photos itself (no width / height to write)
 import ImageAboutTop from "@/public/image/about_property_1.png"
 import ImageAboutBottom from "@/public/image/about_property_2.png"
+import JsonLd from "@/app/components/JsonLd/JsonLd"
+import { organizationJsonLd } from "@/app/lib/structured-data"
 
 export const metadata: Metadata = {
     title: "À propos"
@@ -22,6 +24,10 @@ export default function About(){
         // Desktop mockup: 40 px between the blocks and above the Footer.
         // Mobile mockup (max-lg: = under 1024 px): 50 px between the blocks, 120 px above the Footer
         <main className="mx-auto flex w-full max-w-[1147px] flex-col items-center gap-[40px] px-4 pt-[40px] pb-[40px] max-lg:gap-[50px] max-lg:pb-[120px]">
+            {/* Kasa described for search engines (schema.org Organization), on the public page
+                that presents it. Invisible: a <script> takes no place (not even a gap of this flex) */}
+            <JsonLd data={organizationJsonLd()} />
+
             {/* Title + texts + photo: 40 px between the texts and the photo (both mockups).
                 max-lg:px-2: on mobile they are 8 px narrower on each side (342 px, like the homepage) */}
             <div className="flex w-full flex-col items-center gap-[40px] max-lg:px-2">
