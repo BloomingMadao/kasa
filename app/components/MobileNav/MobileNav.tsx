@@ -15,9 +15,14 @@ const LINKS = [
     { href: "/favorites", label: "Favoris" },
 ]
 
+type MobileNavProps = {
+    // false: a visitor without an account (only possible on /about, the public page)
+    loggedIn: boolean
+}
+
 // Header on phones and tablets (below lg = 1024 px; the desktop Header takes over above).
 // Mockup: 390 px wide screen. Closed: logo + menu icon. Open: full-screen menu.
-export default function MobileNav(){
+export default function MobileNav({ loggedIn }: MobileNavProps){
     const dialogRef = useRef<HTMLDialogElement>(null)
     // Only for aria-expanded on the menu button
     const [isOpen, setIsOpen] = useState(false)
@@ -84,9 +89,14 @@ export default function MobileNav(){
                             </li>
                         ))}
                         {/* Not in the mockup: one more row like the links above, in grey-dark (variant "mobile-logout").
-                            A button that runs the Server Action logout (deletes the session, goes to /login) */}
+                            Logged in: a button that runs the Server Action logout (deletes the session, goes to /login).
+                            Visitor (on /about): a link to the login page, same look */}
                         <li>
-                            <InputMenu action={logout} variant="mobile-logout">Se déconnecter</InputMenu>
+                            {loggedIn ? (
+                                <InputMenu action={logout} variant="mobile-logout">Se déconnecter</InputMenu>
+                            ) : (
+                                <InputMenu href="/login" variant="mobile-logout">Se connecter</InputMenu>
+                            )}
                         </li>
                     </ul>
                     <Link href="/property/add" className="button mt-3">Ajouter un logement</Link>

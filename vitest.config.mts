@@ -21,7 +21,8 @@ export default defineConfig({
         environment: "jsdom",
         // Run before each test file (see vitest.setup.ts)
         setupFiles: ["./vitest.setup.ts"],
-        // Only the test files of the app (not node_modules or .next)
-        include: ["app/**/*.test.{ts,tsx}"],
+        // The test files of the app, and the one of proxy.ts (at the root, like proxy.ts)
+        // (not node_modules or .next)
+        include: ["app/**/*.test.{ts,tsx}", "proxy.test.ts"],
     },
 })

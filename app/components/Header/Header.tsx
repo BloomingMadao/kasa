@@ -5,11 +5,16 @@ import MobileNav from "@/app/components/MobileNav/MobileNav"
 import { logout } from "@/app/lib/actions"
 import Logo from "@/public/image/logo-kasa-full.svg"
 
-export default function Header(){
+type HeaderProps = {
+    // false: a visitor without an account (only possible on /about, the public page)
+    loggedIn: boolean
+}
+
+export default function Header({ loggedIn }: HeaderProps){
     return(
         <>
             {/* Phones and tablets: MobileNav. From lg (1024 px): the desktop header below */}
-            <MobileNav />
+            <MobileNav loggedIn={loggedIn} />
 
             {/* Mockup (1440 px page): a 782 px wide card, centered, 40 px from the top.
                 Content starts 100 px from the left edge (px-[100px]), like in Figma.
@@ -49,9 +54,14 @@ export default function Header(){
                         </InputMenu>
                     </div>
                     {/* Not in the mockup: grey-dark (variant "logout"), 38 px after the icons (gap of this nav).
-                        action={logout}: a button that runs the Server Action logout (app/lib/actions.ts):
-                        it deletes the session cookies, then goes to /login */}
-                    <InputMenu action={logout} variant="logout">Se déconnecter</InputMenu>
+                        Logged in: action={logout}, a button that runs the Server Action logout
+                        (app/lib/actions.ts): it deletes the session cookies, then goes to /login.
+                        Visitor (on /about): a link to the login page, same look */}
+                    {loggedIn ? (
+                        <InputMenu action={logout} variant="logout">Se déconnecter</InputMenu>
+                    ) : (
+                        <InputMenu href="/login" variant="logout">Se connecter</InputMenu>
+                    )}
                 </nav>
             </header>
         </>

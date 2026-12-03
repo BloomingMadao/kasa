@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server"
-
-// Pages accessible without being logged in
-const publicRoutes = ["/login", "/signin"]
+// The pages without account, written once in app/lib/site.ts (also used by app/sitemap.ts):
+// AUTH_PAGES: log in / sign up, only for visitors (a logged-in user is sent to /homepage)
+// PUBLIC_PAGES: pages anyone can see, logged in or not (/about)
+import { AUTH_PAGES, PUBLIC_PAGES } from "@/app/lib/site"
 
 /**
  * Runs before every page (Next 16: proxy.ts replaces middleware.ts, at the root of the project).
@@ -11,7 +12,8 @@ const publicRoutes = ["/login", "/signin"]
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl
   const token = request.cookies.get("token")?.value
-  const isPublic = publicRoutes.includes(pathname)
+  const isAuthPage = AUTH_PAGES.includes(pathname)
+  const isPublic = isAuthPage || PUBLIC_PAGES.includes(pathname)
 
   // The backend refused the token (expired, or the database was reset):
   // api.ts sends the user here with ?expired=1 (see request() in app/lib/api.ts).
@@ -23,13 +25,13 @@ export function proxy(request: NextRequest) {
     return response
   }
 
-  // Not logged in on a protected page → login page
+  // Not logged in on a page that needs an account → login page
   if (!token && !isPublic) {
     return NextResponse.redirect(new URL("/login", request.url))
   }
 
-  // Already logged in on login/sign-up → home
-  if (token && isPublic) {
+  // Already logged in on login/sign-up → home (not on /about: everyone can see it)
+  if (token && isAuthPage) {
     return NextResponse.redirect(new URL("/homepage", request.url))
   }
 

@@ -88,7 +88,9 @@ export type ErrorContext = keyof typeof CONTEXT_MESSAGES;
 export function errorMessage(status: number, context?: ErrorContext, backendError?: string): string {
   const contextMessages: Record<number, string> = context ? CONTEXT_MESSAGES[context] : {};
   return (
-    (backendError && BACKEND_MESSAGES[backendError]) ??
+    // "?" and not "&&": with backendError = "" (statusText of an HTTP/2 answer),
+    // "&&" would give "" and "??" would keep it (only null/undefined go to the next message)
+    (backendError ? BACKEND_MESSAGES[backendError] : undefined) ??
     contextMessages[status] ??
     DEFAULT_MESSAGES[status] ??
     NETWORK_ERROR_MESSAGE
