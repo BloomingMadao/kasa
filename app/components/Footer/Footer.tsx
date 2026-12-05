@@ -12,9 +12,11 @@ export default function Footer(){
         // mt-auto: takes all the free space above it, so the footer stays at the bottom of the page
         // (body is a flex column at least as tall as the screen, see layout.tsx)
         <footer className="mt-auto flex items-center justify-between border-t border-grey-light bg-white px-10 pt-[7px] pb-2 text-[12px] font-[500] text-grey-dark">
+            {/* alt="": decorative. The text next to it already says "Kasa": with alt="Kasa",
+                a screen reader would read "Kasa" twice (Wave: "Redundant alternative text") */}
             <Image
                 src={Logo_picto}
-                alt="Kasa"
+                alt=""
             />
             {/* lang="en": the text is in English, screen readers read it with an English voice */}
             <p lang="en">© {currentYear} Kasa. All rights reserved</p>

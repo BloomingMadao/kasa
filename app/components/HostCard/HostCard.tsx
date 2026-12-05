@@ -4,6 +4,8 @@ import Icon from "@/app/components/Icon/Icon"
 import type { PropertyHost } from "@/app/lib/types"
 
 type HostCardProps = {
+    // Id of the property: the buttons open the conversation with its host
+    propertyId: string
     host?: PropertyHost
     // Average rating of the property (0 = no rating: the badge is hidden)
     rating?: number
@@ -14,7 +16,7 @@ type HostCardProps = {
 // Mockup: white, 1 px grey-light border, 10 px corners, content 24 px from the edges
 // (1 px border + 23 px: in Figma the border is drawn inside the card).
 // 22 px on top: the title's text is 28 px under the top edge, like in Figma.
-export default function HostCard({ host, rating = 0, className = "" }: HostCardProps) {
+export default function HostCard({ propertyId, host, rating = 0, className = "" }: HostCardProps) {
     return (
         <section className={`rounded-[10px] border border-grey-light bg-white px-[23px] pt-[22px] pb-6 ${className}`}>
             <h2 className="text-[16px] leading-6 font-medium">Votre hôte</h2>
@@ -42,13 +44,14 @@ export default function HostCard({ host, rating = 0, className = "" }: HostCardP
             </div>
 
             {/* 2 full-width buttons, 8 px apart, 24 px under the photo.
-                href: Button renders a link (they open another page).
-                TODO: both go to the messaging page for now (no other destination in the project) */}
+                href: Button renders a link. Both open the conversation with the host
+                (?property=: the messaging page finds the host, and creates the conversation
+                with the 1st message if there is none yet) */}
             <div className="mt-6 flex flex-col gap-2">
-                <Button href="/messaging" className="w-full">
+                <Button href={`/messaging?property=${propertyId}`} className="w-full">
                     Contacter l’hôte
                 </Button>
-                <Button href="/messaging" className="w-full">
+                <Button href={`/messaging?property=${propertyId}`} className="w-full">
                     Envoyer un message
                 </Button>
             </div>

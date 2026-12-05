@@ -1,0 +1,167 @@
+import { beforeEach, describe, expect, it } from "vitest"
+import type { ComponentProps } from "react"
+import { render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import type { Conversation } from "@/app/lib/messages"
+import Messaging from "./Messaging"
+
+// Unit tests of the messaging page (backlog: "Messagerie").
+// The conversations are saved in localStorage (one list per account): vitest.setup.ts
+// empties it after each test, so every test starts with the demo conversations.
+
+const ME = { id: 12, name: "Alice Martin", picture: null }
+const KEY = "kasa-messages-12"
+
+// jsdom has no window.matchMedia: Messaging uses it to know if the screen is a computer
+// (lg: 1024 px and more), where the open conversation is shown next to the list
+function setScreen(desktop: boolean) {
+    Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        writable: true,
+        value: (query: string) => ({ matches: desktop, media: query }),
+    })
+}
+
+function renderMessaging(props: Partial<ComponentProps<typeof Messaging>> = {}) {
+    return render(<Messaging me={ME} selectedId={null} newContact={null} {...props} />)
+}
+
+/** The links of the list of conversations, the first one at the top */
+function conversationLinks() {
+    return within(screen.getByRole("list", { name: "Conversations" })).getAllByRole("link")
+}
+
+/** The link of the conversation with `name` */
+function conversationLink(name: string) {
+    return conversationLinks().find((link) => link.textContent?.includes(name))!
+}
+
+/** The open conversation (section "Conversation avec …") */
+function openConversation() {
+    return screen.getByRole("region", { name: /^Conversation/ })
+}
+
+/** The conversations saved in localStorage (null: nothing saved yet) */
+function saved(key = KEY): Conversation[] | null {
+    const raw = localStorage.getItem(key)
+    return raw === null ? null : JSON.parse(raw)
+}
+
+beforeEach(() => setScreen(true))
+
+describe("Messaging (page Messagerie)", () => {
+    it("premier passage : les 5 conversations de démo, la plus récente en haut et ouverte (ordinateur)", () => {
+        renderMessaging()
+
+        expect(conversationLinks()).toHaveLength(5)
+        expect(conversationLinks()[0]).toHaveTextContent("Nathalie Jean")
+        expect(conversationLink("Nathalie Jean")).toHaveAttribute("aria-current", "true")
+        expect(conversationLink("Nathalie Jean")).toHaveAttribute("href", "/messaging?c=host-1")
+        expect(openConversation()).toHaveAccessibleName("Conversation avec Nathalie Jean")
+        expect(within(openConversation()).getByText(/Je vous enverrai le code de la boîte à clés/)).toBeInTheDocument()
+    })
+
+    it("la conversation ouverte est marquée comme lue et enregistrée, les autres restent non lues", () => {
+        renderMessaging()
+
+        expect(within(conversationLink("Nathalie Jean")).queryByText("Non lu")).not.toBeInTheDocument()
+        expect(within(conversationLink("Della Case")).getByText("Non lu")).toBeInTheDocument()
+        expect(saved()?.find((conversation) => conversation.id === "host-1")?.readAt).not.toBeNull()
+    })
+
+    it("mobile sans conversation choisie : la liste seule, rien n'est marqué comme lu", () => {
+        setScreen(false)
+        renderMessaging()
+
+        expect(within(conversationLink("Nathalie Jean")).getByText("Non lu")).toBeInTheDocument()
+        expect(saved()).toBeNull()
+        // Only the h1 of the list ("Messages")
+        expect(screen.getAllByRole("heading", { level: 1 }).map((heading) => heading.textContent)).toEqual(["Messages"])
+    })
+
+    it("?c=host-3 ouvre la conversation de Franck Maher (mobile : h1 pour les lecteurs d'écran, lien Retour)", () => {
+        setScreen(false)
+        renderMessaging({ selectedId: "host-3" })
+
+        expect(openConversation()).toHaveAccessibleName("Conversation avec Franck Maher")
+        expect(conversationLink("Franck Maher")).toHaveAttribute("aria-current", "true")
+        expect(screen.getAllByRole("heading", { level: 1 }).map((heading) => heading.textContent)).toContain(
+            "Conversation avec Franck Maher"
+        )
+        expect(within(openConversation()).getByRole("link", { name: "Retour" })).toHaveAttribute("href", "/messaging")
+    })
+
+    it("envoie un message : affiché, enregistré, et sa conversation remonte en haut de la liste", async () => {
+        const user = userEvent.setup()
+        renderMessaging({ selectedId: "host-7" })
+
+        await user.type(within(openConversation()).getByRole("textbox", { name: "Votre message" }), "Bonjour Adrien{Enter}")
+
+        expect(within(openConversation()).getByText("Bonjour Adrien")).toBeInTheDocument()
+        expect(conversationLinks()[0]).toHaveTextContent("Adrien Chiran")
+        expect(conversationLinks()[0]).toHaveTextContent("Bonjour Adrien")
+        const adrien = saved()?.find((conversation) => conversation.id === "host-7")
+        expect(adrien?.messages.at(-1)).toMatchObject({ fromMe: true, text: "Bonjour Adrien" })
+    })
+
+    it("premier contact avec un hôte (Contacter l'hôte) : conversation vide, enregistrée au 1er message", async () => {
+        const user = userEvent.setup()
+        renderMessaging({ newContact: { id: 13, name: "Sophie Durand", picture: null } })
+
+        // At the top of the list, open, but not saved while it has no message
+        expect(conversationLinks()).toHaveLength(6)
+        expect(conversationLinks()[0]).toHaveTextContent("Sophie Durand")
+        expect(conversationLinks()[0]).toHaveTextContent("Nouvelle conversation")
+        expect(within(openConversation()).getByText("Écrivez votre premier message à Sophie Durand.")).toBeInTheDocument()
+        expect(saved()).toBeNull()
+
+        await user.type(within(openConversation()).getByRole("textbox", { name: "Votre message" }), "Bonjour{Enter}")
+
+        const sophie = saved()?.find((conversation) => conversation.id === "host-13")
+        expect(sophie?.contact).toEqual({ id: 13, name: "Sophie Durand", picture: null })
+        expect(sophie?.messages.map((message) => message.text)).toEqual(["Bonjour"])
+        expect(within(openConversation()).queryByText(/Écrivez votre premier message/)).not.toBeInTheDocument()
+        expect(conversationLinks()).toHaveLength(6)
+    })
+
+    it("2 messages de jours différents : la date entre les deux (maquette)", () => {
+        const conversation: Conversation = {
+            id: "host-3",
+            contact: { id: 3, name: "Franck Maher", picture: null },
+            messages: [
+                { id: "1", fromMe: true, text: "Bonjour", sentAt: new Date(2025, 8, 2, 18, 0).toISOString() },
+                { id: "2", fromMe: false, text: "Bonsoir", sentAt: new Date(2025, 8, 3, 9, 30).toISOString() },
+            ],
+            readAt: new Date(2025, 8, 3, 10, 0).toISOString(),
+        }
+        localStorage.setItem(KEY, JSON.stringify([conversation]))
+
+        renderMessaging()
+
+        // Only one separator (the 1st message has none), with the day of the 2nd message
+        const [separator, ...others] = within(openConversation()).getAllByText(/Septembre 2025/)
+        expect(others).toHaveLength(0)
+        expect(separator).toHaveTextContent("03 Septembre 2025")
+        expect(separator).toHaveAttribute("datetime", conversation.messages[1].sentAt)
+    })
+
+    it("chaque compte a ses propres conversations", () => {
+        localStorage.setItem("kasa-messages-13", "[]")
+
+        const { unmount } = renderMessaging()
+        expect(conversationLinks()).toHaveLength(5)
+        unmount()
+
+        renderMessaging({ me: { ...ME, id: 13 } })
+        expect(screen.getByText("Aucune conversation pour le moment.")).toBeInTheDocument()
+    })
+
+    it("données illisibles dans le localStorage : une liste vide, sans planter", () => {
+        localStorage.setItem(KEY, "{pas du JSON")
+
+        renderMessaging()
+
+        expect(screen.getByText("Aucune conversation pour le moment.")).toBeInTheDocument()
+        expect(screen.queryByRole("list", { name: "Conversations" })).not.toBeInTheDocument()
+    })
+})

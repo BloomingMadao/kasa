@@ -126,6 +126,7 @@ export default async function PropertyDetailPage({ params }: PageProps<"/propert
                     max-w-[345px] on mobile: in the mobile mockup the card is 345 px wide
                     (13 px narrower than the others) */}
                 <HostCard
+                    propertyId={property.id}
                     host={property.host}
                     rating={property.rating_avg}
                     className="w-full max-w-[345px] lg:col-start-2 lg:row-start-1 lg:max-w-none"
