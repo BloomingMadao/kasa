@@ -174,9 +174,9 @@ describe("createPropertyAction (ajouter une propriété)", () => {
         expect(createProperty).not.toHaveBeenCalled()
     })
 
-    it("accepte les images de démonstration du mock (picsum.photos)", async () => {
+    it("accepte les images gardées par le mock (/api/mock-uploads/…)", async () => {
         await expect(
-            createPropertyAction(undefined, form({ cover: "https://picsum.photos/seed/kasa-upload-1/1200/800" }))
+            createPropertyAction(undefined, form({ cover: "/api/mock-uploads/1796476764777-17f7e4d3.jpg" }))
         ).rejects.toThrow("NEXT_REDIRECT")
     })
 

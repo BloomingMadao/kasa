@@ -193,10 +193,10 @@ function getTexts(formData: FormData, name: string): string[] {
     .filter(Boolean);
 }
 
-/** URL of an image sent by /api/upload: "/uploads/…" (backend) or a demo image of
- *  picsum.photos (mock). Any other URL is refused: next/image only shows the images
- *  of the sites listed in next.config.ts, a link to another site would break the pages */
-const UPLOADED_IMAGE = /^(\/uploads\/[\w.-]+|https:\/\/picsum\.photos\/seed\/[\w-]+\/\d+\/\d+)$/;
+/** URL of an image sent by /api/upload: "/uploads/…" (backend) or "/api/mock-uploads/…" (mock).
+ *  Any other URL is refused: next/image only shows the images of this site and of the sites
+ *  listed in next.config.ts, a link to another site would break the pages */
+const UPLOADED_IMAGE = /^\/(uploads|api\/mock-uploads)\/[\w.-]+$/;
 
 /**
  * "Ajouter une propriété" form (app/components/AddPropertyForm). Names of the fields (name="..."):

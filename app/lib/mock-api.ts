@@ -58,8 +58,24 @@ import {
 /** "Mot de passe oublié" tokens (token → user id and expiry date), like the reset_token column */
 const resetTokens: Record<string, { userId: number; expires: number }> = {};
 
-/** Number of images "uploaded" (gives a different demo image each time) */
-let uploadCount = 0;
+/** An image "uploaded" in mock mode: its format and its bytes */
+type MockImage = { type: string; bytes: ArrayBuffer };
+
+/** The images "uploaded" in mock mode (file name → image), kept in the memory of the server,
+ *  like the properties created in mock mode: lost when the server restarts.
+ *  On globalThis: the route that shows them (app/api/mock-uploads/[name]/route.ts) is built
+ *  apart from the pages, and could otherwise get its own empty copy of this file */
+const globalStore = globalThis as typeof globalThis & { kasaMockImages?: Map<string, MockImage> };
+const mockImages = (globalStore.kasaMockImages ??= new Map<string, MockImage>());
+
+/** Memory kept for these images: beyond 50 MB, the oldest ones are forgotten */
+const MOCK_IMAGES_MAX_SIZE = 50 * 1024 * 1024;
+
+/** An image "uploaded" in mock mode, or undefined (unknown name, or forgotten).
+ *  Only for app/api/mock-uploads/[name]/route.ts, the route that shows these images */
+export function getMockImage(name: string): MockImage | undefined {
+  return mockImages.get(name);
+}
 
 // ============================================================================
 //  INTERNAL HELPERS
@@ -537,8 +553,9 @@ export async function updateUser(
 // ============================================================================
 
 /** POST /api/uploads/image (owner or admin).
- *  The file isn't stored: the URL points to a demo image of picsum.photos
- *  (the real backend returns "/uploads/<file name>"). */
+ *  The image is kept in the memory of the server (mockImages above) and shown by the route
+ *  /api/mock-uploads/<file name> (the real backend saves it in public/uploads and returns
+ *  "/uploads/<file name>"). File name built like the backend's: date + 8 random characters */
 export async function uploadImage(
   token: string | undefined,
   file: File,
@@ -556,11 +573,22 @@ export async function uploadImage(
     return fail(404, "Property not found for provided property_id", "upload");
   }
 
-  uploadCount++;
-  const extension = file.name.includes(".") ? file.name.slice(file.name.lastIndexOf(".")).toLowerCase() : "";
+  const extension = (file.name.match(/\.[a-z0-9]+$/i)?.[0] ?? "").toLowerCase();
+  const filename = `${Date.now()}-${Math.random().toString(16).slice(2, 10)}${extension}`;
+  mockImages.set(filename, { type: file.type, bytes: await file.arrayBuffer() });
+
+  // Memory limit: the oldest images are forgotten first (a Map keeps the order of addition)
+  let total = 0;
+  for (const image of mockImages.values()) total += image.bytes.byteLength;
+  for (const [name, image] of mockImages) {
+    if (total <= MOCK_IMAGES_MAX_SIZE) break;
+    mockImages.delete(name);
+    total -= image.bytes.byteLength;
+  }
+
   return ok({
-    url: `https://picsum.photos/seed/kasa-upload-${uploadCount}/1200/800`,
-    filename: `${Date.now()}-mock${uploadCount}${extension}`,
+    url: `/api/mock-uploads/${filename}`,
+    filename,
     size: file.size,
     mimetype: file.type,
     purpose: purpose ? purpose.toLowerCase() : null,
@@ -569,8 +597,8 @@ export async function uploadImage(
   });
 }
 
-/** DELETE /api/uploads/images (owner or admin).
- *  In mock, no file is stored: every file name is "not found". */
+/** DELETE /api/uploads/images (owner or admin): forgets the images "uploaded" in mock mode.
+ *  (The mock doesn't remove them from the properties: the backend doesn't either) */
 export async function deleteImages(
   token: string | undefined,
   body: DeleteImagesBody
@@ -592,11 +620,13 @@ export async function deleteImages(
   if (names.length === 0) {
     return fail(400, "Provide filename(s) or url(s) to delete (filenames[], urls[], filename, url, or query params).");
   }
+  const deleted = names.filter((name) => mockImages.delete(name));
+  const notFound = names.filter((name) => !deleted.includes(name));
   return ok({
     ok: true,
-    deleted: [],
-    not_found: names,
+    deleted,
+    not_found: notFound,
     errors: [],
-    results: names.map((filename) => ({ filename, status: "not_found" })),
+    results: names.map((filename) => ({ filename, status: deleted.includes(filename) ? "deleted" : "not_found" })),
   });
 }
