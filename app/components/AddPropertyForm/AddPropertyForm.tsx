@@ -161,12 +161,13 @@ export default function AddPropertyForm({ account }: AddPropertyFormProps) {
                             required
                             defaultValue={state?.values.hostName ?? account.name}
                         />
+                        {/* One photo only: no "+Ajouter une image" under it (it is in the mockup,
+                            removed on purpose). The "+" chooses it, the "×" removes it */}
                         <ImageField
                             label="Photo de profil"
                             name="hostPicture"
                             purpose="user-picture"
                             chooseLabel="Choisir la photo de profil"
-                            addText="+Ajouter une image"
                             initial={account.picture ? { url: account.picture, name: fileName(account.picture) } : null}
                         />
                     </div>

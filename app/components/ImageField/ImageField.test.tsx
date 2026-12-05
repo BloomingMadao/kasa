@@ -160,6 +160,8 @@ describe("ImageField (images du formulaire)", () => {
         await waitFor(() => expect(sentUrls("pictures")).toEqual(["/uploads/a.jpg", "/uploads/b.jpg", "/uploads/c.jpg"]))
         expect(screen.getByRole("alert").textContent).toBe("3\u00a0images au maximum")
         expect(fetchMock).toHaveBeenCalledTimes(3)
+        // Full: no more "+Ajouter une image"
+        expect(screen.queryByRole("button", { name: "+Ajouter une image" })).not.toBeInTheDocument()
     })
 
     it("« × » retire l'image ; « +Ajouter une image » ouvre le choix de fichier", async () => {
@@ -178,6 +180,27 @@ describe("ImageField (images du formulaire)", () => {
         expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:copie-1")
         // Empty again: the field and its "+" button
         expect(screen.getByRole("button", { name: "Choisir des images du logement" })).toBeInTheDocument()
+    })
+
+    it("champ plein : « +Ajouter une image » disparaît, et revient quand une image est retirée", async () => {
+        const user = userEvent.setup()
+        fetchMock.mockReturnValue(answer(201, { url: "/uploads/a.jpg" }))
+        render(
+            <ImageField
+                label="Photo de profil"
+                name="hostPicture"
+                purpose="user-picture"
+                chooseLabel="Choisir la photo de profil"
+                addText="+Ajouter une image"
+            />
+        )
+
+        await user.upload(fileInput("Photo de profil"), image("moi.jpg"))
+        await screen.findByRole("button", { name: "Supprimer moi.jpg" })
+        expect(screen.queryByRole("button", { name: "+Ajouter une image" })).not.toBeInTheDocument()
+
+        await user.click(screen.getByRole("button", { name: "Supprimer moi.jpg" }))
+        expect(screen.getByRole("button", { name: "+Ajouter une image" })).toBeInTheDocument()
     })
 
     it("image déjà là (photo du compte) : affichée avec son nom et envoyée telle quelle", async () => {

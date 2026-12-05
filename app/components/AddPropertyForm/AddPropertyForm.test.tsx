@@ -63,6 +63,9 @@ describe("AddPropertyForm (page Ajouter une propriété)", () => {
         for (const label of ["Image de couverture", "Image du logement", "Photo de profil"]) {
             expect(screen.getByRole("group", { name: label })).toBeInTheDocument()
         }
+        // "+Ajouter une image": under "Image du logement" only (one profile photo)
+        expect(within(screen.getByRole("group", { name: "Image du logement" })).getByRole("button", { name: "+Ajouter une image" })).toBeInTheDocument()
+        expect(within(screen.getByRole("group", { name: "Photo de profil" })).queryByRole("button", { name: "+Ajouter une image" })).not.toBeInTheDocument()
         const equipments = within(screen.getByRole("group", { name: "Équipements" })).getAllByRole("checkbox")
         expect(equipments).toHaveLength(24)
         expect(equipments[0]).toHaveAccessibleName("Micro-Ondes")

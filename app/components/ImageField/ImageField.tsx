@@ -26,7 +26,8 @@ type ImageFieldProps = {
     max?: number
     // Name of the "+" button for screen readers (it has no text), e.g. "Choisir l'image de couverture"
     chooseLabel: string
-    // Red text button under the field (mockup: "+Ajouter une image"). None if not given
+    // Red text button under the field (mockup: "+Ajouter une image"), shown while there is room
+    // for an image. None if not given
     addText?: string
     // Image already there when the page opens (e.g. the photo of the account)
     initial?: { url: string; name: string } | null
@@ -198,8 +199,10 @@ export default function ImageField({ label, name, purpose, max = 1, chooseLabel,
                 </List>
             )}
 
-            {/* Red text, Inter 14 px (mockup). Bold on hover, like the links of the site */}
-            {addText && (
+            {/* Red text, Inter 14 px (mockup). Bold on hover, like the links of the site.
+                Hidden when the field is full (e.g. "Photo de profil" with its photo): no image can
+                be added; to change it, the "×" removes it, then "+" or this text chooses another */}
+            {addText && items.length < max && (
                 <button type="button" onClick={open} className="w-fit cursor-pointer text-left text-[14px] leading-5 text-red-main hover:font-bold">
                     {addText}
                 </button>
