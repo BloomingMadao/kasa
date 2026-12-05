@@ -21,33 +21,50 @@ type MessagingProps = {
     me: { id: number | null; name: string; picture: string | null }
     // Conversation asked in the URL (?c=host-3), null if none
     selectedId: string | null
-    // Host of the property opened with "Contacter l'hôte" (?property=…), null if none
+    // Host of the property of ?property=… (buttons of the property page), null if none:
+    // added at the top of the list if there is no conversation with them yet
     newContact: Contact | null
+    // Id of that property (?property=…), kept in the links of the page: without it, the new
+    // conversation (saved only with its 1st message) would disappear from the list
+    propertyId: string | null
 }
 
 // Messaging block (mockups): list of the conversations + the open conversation.
 // - Desktop (lg:): both side by side in a 1059 × 814 block, 10 px corners, light shadow.
-//   Without ?c=, the most recent conversation is open.
-// - Mobile: the list alone, or the conversation alone when one is asked (?c= or ?property=).
+//   Without ?c=, the most recent conversation is open. Except after "Contacter l’hôte"
+//   (?property= without ?c=): none, "Veuillez sélectionner une conversation" (not in the mockup).
+// - Mobile: the list alone, or the conversation alone when one is asked (?c=).
 // "use client": the conversations are in localStorage (useConversations).
-export default function Messaging({ me, selectedId, newContact }: MessagingProps) {
+export default function Messaging({ me, selectedId, newContact, propertyId }: MessagingProps) {
     const { conversations, ready, sendMessage, markAsRead } = useConversations(me.id)
 
-    // Conversation asked: ?c=…, or the one with the host of ?property=…
-    const askedId = selectedId ?? (newContact ? conversationId(newContact.id) : null)
-    const asked = useMemo<Conversation | null>(
-        () =>
-            conversations.find((conversation) => conversation.id === askedId) ??
-            // First contact with this host: an empty conversation, saved with the 1st message
-            (newContact && askedId === conversationId(newContact.id)
-                ? { id: askedId, contact: newContact, messages: [], readAt: null }
-                : null),
-        [conversations, askedId, newContact]
-    )
-    // Desktop: without a conversation asked, the most recent one
-    const active = asked ?? conversations[0] ?? null
+    // First contact with the host of ?property=: an empty conversation at the top of the list,
+    // saved with its 1st message (none if there is already a conversation with this host)
+    const draft = useMemo<Conversation | null>(() => {
+        if (!newContact) return null
+        const id = conversationId(newContact.id)
+        return conversations.some((conversation) => conversation.id === id)
+            ? null
+            : { id, contact: newContact, messages: [], readAt: null }
+    }, [conversations, newContact])
+    const listed = draft ? [draft, ...conversations] : conversations
+
+    // Conversation asked in the URL: ?c=… ("Envoyer un message" opens the one with the host)
+    const asked = listed.find((conversation) => conversation.id === selectedId) ?? null
+    // Desktop: without a conversation asked, the most recent one.
+    // "Contacter l’hôte" (?property= without ?c=): none, the user chooses in the list
+    const active = asked ?? (newContact ? null : (conversations[0] ?? null))
     // Mobile: the conversation replaces the list only when one is asked
     const showConversationOnMobile = asked !== null
+
+    /** Address of the page with ?c= (open a conversation), ?property= kept (see propertyId) */
+    function messagingUrl(conversation?: string) {
+        const params = new URLSearchParams()
+        if (propertyId) params.set("property", propertyId)
+        if (conversation) params.set("c", conversation)
+        const query = params.toString()
+        return query ? `/messaging?${query}` : "/messaging"
+    }
 
     // The open conversation is read (on mobile, only if it is the one shown)
     const activeId = active?.id
@@ -65,9 +82,6 @@ export default function Messaging({ me, selectedId, newContact }: MessagingProps
         const list = messagesRef.current
         if (list) list.scrollTop = list.scrollHeight
     }, [activeId, messageCount])
-
-    // The new (not saved yet) conversation is shown at the top of the list
-    const listed = asked && !conversations.includes(asked) ? [asked, ...conversations] : conversations
 
     return (
         <div className="flex flex-1 bg-white lg:mx-auto lg:h-[814px] lg:w-full lg:max-w-[1059px] lg:flex-none lg:overflow-hidden lg:rounded-[10px] lg:shadow-[0px_4px_14px_3px_#0000000D]">
@@ -97,7 +111,7 @@ export default function Messaging({ me, selectedId, newContact }: MessagingProps
                                 return (
                                     <ConversationItem
                                         key={conversation.id}
-                                        href={`/messaging?c=${conversation.id}`}
+                                        href={messagingUrl(conversation.id)}
                                         name={conversation.contact.name}
                                         picture={conversation.contact.picture}
                                         preview={last?.text ?? "Nouvelle conversation"}
@@ -127,10 +141,18 @@ export default function Messaging({ me, selectedId, newContact }: MessagingProps
 
                 {/* Mobile only: back to the list */}
                 <div className="bg-white px-2 py-4 lg:hidden">
-                    <Button href="/messaging" icon="back" variant="secondary">
+                    <Button href={messagingUrl()} icon="back" variant="secondary">
                         Retour
                     </Button>
                 </div>
+
+                {/* No conversation open (desktop, after "Contacter l’hôte"): the user chooses one.
+                    Same orange-light background as the messages, text centered (not in the mockup) */}
+                {ready && !active && listed.length > 0 && (
+                    <p className="flex flex-1 items-center justify-center bg-orange-light px-4 text-center text-grey-dark">
+                        Veuillez sélectionner une conversation
+                    </p>
+                )}
 
                 {ready && active && (
                     <>
@@ -152,8 +174,9 @@ export default function Messaging({ me, selectedId, newContact }: MessagingProps
                                 return (
                                     <Fragment key={message.id}>
                                         {newDay && (
-                                            // -my-4: 24 px above and under the line (instead of the 40 px between 2 messages)
-                                            <li className="-my-4 flex items-center gap-4 text-[12.5px] leading-4 text-grey-dark lg:text-[10px] lg:leading-3">
+                                            // -my-4: 24 px above and under the line (instead of the 40 px between 2 messages).
+                                            // Desktop: 11 px (10 px in the mockup: Wave warns about text of 10 px or less)
+                                            <li className="-my-4 flex items-center gap-4 text-[12.5px] leading-4 text-grey-dark lg:text-[11px] lg:leading-[14px]">
                                                 <span aria-hidden="true" className="h-px flex-1 bg-grey-dark/40" />
                                                 <time dateTime={message.sentAt}>{formatDay(message.sentAt)}</time>
                                                 <span aria-hidden="true" className="h-px flex-1 bg-grey-dark/40" />

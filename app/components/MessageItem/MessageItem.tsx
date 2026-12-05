@@ -12,7 +12,9 @@ type MessageItemProps = {
 // One message of a conversation (mockup): 28 px photo, then "Name • time" above the bubble.
 // - message of the host: on the left, white bubble with a grey-light border
 // - message of the user: on the right (flex-row-reverse), orange-dark bubble, white text
-// Mobile: text 14 px (20 px lines), name/time 8.5 px. Desktop (lg:): 10 px (14 px lines), 7.5 px.
+// Mobile: text 14 px (20 px lines). Desktop (lg:): 11 px (15 px lines). Name/time: 11 px.
+// (Mockup: 10 px text, 8.5 / 7.5 px name/time on desktop / mobile. 11 px at least: Wave warns
+// about text of 10 px or less, "Very small text")
 export default function MessageItem({ author, picture, text, time, sentAt, mine }: MessageItemProps) {
     return (
         <li className={`flex items-start gap-1.5 ${mine ? "flex-row-reverse" : ""}`}>
@@ -22,7 +24,7 @@ export default function MessageItem({ author, picture, text, time, sentAt, mine 
             </span>
 
             <div className={`flex min-w-0 flex-col ${mine ? "items-end" : "items-start"}`}>
-                <p className="flex items-center gap-1 text-[8.5px] leading-[11px] text-grey-dark lg:text-[7.5px] lg:leading-[10px]">
+                <p className="flex items-center gap-1 text-[11px] leading-[14px] text-grey-dark">
                     {author}
                     {/* 3 px dot between the name and the time (decorative) */}
                     <span aria-hidden="true" className="size-[3px] rounded-full bg-grey-dark" />
@@ -32,7 +34,7 @@ export default function MessageItem({ author, picture, text, time, sentAt, mine 
                     whitespace-pre-wrap: the line breaks typed by the user are kept.
                     break-words: a very long word goes to the next line instead of overflowing */}
                 <p
-                    className={`mt-[9px] max-w-[271px] rounded-[20px] border p-[11px] text-[14px] leading-5 break-words whitespace-pre-wrap lg:text-[10px] lg:leading-[14px] ${
+                    className={`mt-[9px] max-w-[271px] rounded-[20px] border p-[11px] text-[14px] leading-5 break-words whitespace-pre-wrap lg:text-[11px] lg:leading-[15px] ${
                         mine ? "border-orange-dark bg-orange-dark text-white" : "border-grey-light bg-white text-black"
                     }`}
                 >

@@ -10,6 +10,8 @@ import Messaging from "./Messaging"
 // empties it after each test, so every test starts with the demo conversations.
 
 const ME = { id: 12, name: "Alice Martin", picture: null }
+// A host with no conversation yet (the one of a property opened with "Contacter l'hôte")
+const SOPHIE = { id: 13, name: "Sophie Durand", picture: null }
 const KEY = "kasa-messages-12"
 
 // jsdom has no window.matchMedia: Messaging uses it to know if the screen is a computer
@@ -23,7 +25,7 @@ function setScreen(desktop: boolean) {
 }
 
 function renderMessaging(props: Partial<ComponentProps<typeof Messaging>> = {}) {
-    return render(<Messaging me={ME} selectedId={null} newContact={null} {...props} />)
+    return render(<Messaging me={ME} selectedId={null} newContact={null} propertyId={null} {...props} />)
 }
 
 /** The links of the list of conversations, the first one at the top */
@@ -104,21 +106,49 @@ describe("Messaging (page Messagerie)", () => {
         expect(adrien?.messages.at(-1)).toMatchObject({ fromMe: true, text: "Bonjour Adrien" })
     })
 
-    it("premier contact avec un hôte (Contacter l'hôte) : conversation vide, enregistrée au 1er message", async () => {
-        const user = userEvent.setup()
-        renderMessaging({ newContact: { id: 13, name: "Sophie Durand", picture: null } })
+    it("« Contacter l'hôte » : l'hôte ajouté en haut de la liste, aucune conversation ouverte", () => {
+        renderMessaging({ newContact: SOPHIE, propertyId: "c67ab8a7" })
 
-        // At the top of the list, open, but not saved while it has no message
         expect(conversationLinks()).toHaveLength(6)
         expect(conversationLinks()[0]).toHaveTextContent("Sophie Durand")
         expect(conversationLinks()[0]).toHaveTextContent("Nouvelle conversation")
+        // ?property= kept: the new conversation (not saved yet) stays in the list once open
+        expect(conversationLinks()[0]).toHaveAttribute("href", "/messaging?property=c67ab8a7&c=host-13")
+        expect(conversationLinks()[1]).toHaveAttribute("href", "/messaging?property=c67ab8a7&c=host-1")
+        // No conversation open (not even the most recent one): the user chooses
+        expect(openConversation()).toHaveAccessibleName("Conversation")
+        expect(within(openConversation()).getByText("Veuillez sélectionner une conversation")).toBeInTheDocument()
+        expect(screen.queryByRole("textbox", { name: "Votre message" })).not.toBeInTheDocument()
+        expect(conversationLinks().some((link) => link.getAttribute("aria-current") === "true")).toBe(false)
+        // Nothing saved, nothing marked as read
+        expect(saved()).toBeNull()
+    })
+
+    it("« Contacter l'hôte » d'un hôte déjà dans la liste : pas de doublon", () => {
+        renderMessaging({ newContact: { id: 1, name: "Nathalie Jean", picture: null }, propertyId: "c67ab8a7" })
+
+        expect(conversationLinks()).toHaveLength(5)
+        expect(within(openConversation()).getByText("Veuillez sélectionner une conversation")).toBeInTheDocument()
+    })
+
+    it("« Envoyer un message » : la conversation avec l'hôte ouverte, enregistrée au 1er message", async () => {
+        const user = userEvent.setup()
+        setScreen(false)
+        renderMessaging({ newContact: SOPHIE, propertyId: "c67ab8a7", selectedId: "host-13" })
+
+        // At the top of the list, open, but not saved while it has no message
+        expect(conversationLinks()).toHaveLength(6)
+        expect(conversationLinks()[0]).toHaveAttribute("aria-current", "true")
+        expect(openConversation()).toHaveAccessibleName("Conversation avec Sophie Durand")
         expect(within(openConversation()).getByText("Écrivez votre premier message à Sophie Durand.")).toBeInTheDocument()
+        // Mobile: back to the list, with the host still in it
+        expect(within(openConversation()).getByRole("link", { name: "Retour" })).toHaveAttribute("href", "/messaging?property=c67ab8a7")
         expect(saved()).toBeNull()
 
         await user.type(within(openConversation()).getByRole("textbox", { name: "Votre message" }), "Bonjour{Enter}")
 
         const sophie = saved()?.find((conversation) => conversation.id === "host-13")
-        expect(sophie?.contact).toEqual({ id: 13, name: "Sophie Durand", picture: null })
+        expect(sophie?.contact).toEqual(SOPHIE)
         expect(sophie?.messages.map((message) => message.text)).toEqual(["Bonjour"])
         expect(within(openConversation()).queryByText(/Écrivez votre premier message/)).not.toBeInTheDocument()
         expect(conversationLinks()).toHaveLength(6)
