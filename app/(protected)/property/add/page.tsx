@@ -6,8 +6,8 @@ export const metadata: Metadata = {
 
 export default function AddPropertyPage(){
     return (
-        <main>
+        <div>
             <h1>La page pour ajouter un logement</h1>
-        </main>
+        </div>
     )
 }
