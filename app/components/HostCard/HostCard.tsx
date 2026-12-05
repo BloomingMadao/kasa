@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Button from "@/app/components/Button/Button"
 import Icon from "@/app/components/Icon/Icon"
+import { conversationId } from "@/app/lib/messages"
 import type { PropertyHost } from "@/app/lib/types"
 
 type HostCardProps = {
@@ -43,15 +44,20 @@ export default function HostCard({ propertyId, host, rating = 0, className = "" 
                 )}
             </div>
 
-            {/* 2 full-width buttons, 8 px apart, 24 px under the photo.
-                href: Button renders a link. Both open the conversation with the host
-                (?property=: the messaging page finds the host, and creates the conversation
-                with the 1st message if there is none yet) */}
+            {/* 2 full-width buttons, 8 px apart, 24 px under the photo. href: Button renders a link.
+                - "Contacter l’hôte": the messaging page, the host added to the list, no conversation
+                  open (the user chooses it)
+                - "Envoyer un message": the messaging page with the conversation with the host open
+                  (created with the 1st message if there is none yet)
+                Host without id (unknown): both only open the messaging page */}
             <div className="mt-6 flex flex-col gap-2">
                 <Button href={`/messaging?property=${propertyId}`} className="w-full">
                     Contacter l’hôte
                 </Button>
-                <Button href={`/messaging?property=${propertyId}`} className="w-full">
+                <Button
+                    href={`/messaging?property=${propertyId}${host?.id !== undefined ? `&c=${conversationId(host.id)}` : ""}`}
+                    className="w-full"
+                >
                     Envoyer un message
                 </Button>
             </div>

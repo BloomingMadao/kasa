@@ -10,19 +10,22 @@ export const metadata: Metadata = {
 // Messaging page.
 // URL parameters (searchParams):
 // - ?c=host-3: the conversation to open
-// - ?property=c67ab8a7: open the conversation with the host of this property
-//   ("Contacter l'hôte" / "Envoyer un message" buttons of the property page)
+// - ?property=c67ab8a7: the host of this property is added to the list (buttons of the property
+//   page: "Contacter l’hôte" → ?property= alone, no conversation open;
+//   "Envoyer un message" → ?property=…&c=host-…, the conversation with the host open)
 export default async function MessagingPage({ searchParams }: PageProps<"/messaging">) {
     const { c, property } = await searchParams
     const user = await getCurrentUser()
 
     // Host of the property (name and photo), for a conversation that doesn't exist yet
     let newContact: Contact | null = null
+    let propertyId: string | null = null
     if (typeof property === "string") {
         const response = await getProperty(property)
         const host = response.success ? response.data.host : undefined
         if (host?.id !== undefined) {
             newContact = { id: host.id, name: host.name ?? "Hôte", picture: host.picture ?? null }
+            propertyId = property
         }
     }
 
@@ -34,6 +37,7 @@ export default async function MessagingPage({ searchParams }: PageProps<"/messag
                 me={{ id: user?.id ?? null, name: user?.name ?? "Vous", picture: user?.picture ?? null }}
                 selectedId={typeof c === "string" ? c : null}
                 newContact={newContact}
+                propertyId={propertyId}
             />
         </main>
     )
