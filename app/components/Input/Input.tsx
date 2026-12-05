@@ -31,6 +31,11 @@ type FieldBaseProps = {
 type OneLineProps = FieldBaseProps & {
     // "url" for an image address: phone keyboard with "/" and ".com", and the browser checks the format
     type?: "text" | "email" | "password" | "url" | "number"
+    // Keyboard of the phone: "numeric" (digits only, e.g. a postal code), "decimal" (digits and
+    // a comma, e.g. a price). Unlike type="number", the field stays a text: no arrows, no "e"
+    inputMode?: "text" | "numeric" | "decimal"
+    // Most characters that can be typed (e.g. 5 for a postal code)
+    maxLength?: number
     onChange?: (event: ChangeEvent<HTMLInputElement>) => void
 }
 
@@ -135,6 +140,8 @@ export default function Input(props: InputProps) {
             <input
                 {...fieldProps}
                 type={props.type ?? "text"}
+                inputMode={props.inputMode}
+                maxLength={props.maxLength}
                 onChange={props.onChange}
                 onKeyDown={props.variant === "add_image" ? addOnEnter : undefined}
                 className="input-field"
@@ -146,8 +153,9 @@ export default function Input(props: InputProps) {
             <label htmlFor={id} className="input-label">{props.label}</label>
 
             {props.variant === "add_image" || props.variant === "delete_image" ? (
-                // Field + 37 px button, 5 px apart (the field takes the remaining width)
-                <div className="flex items-center gap-[5px]">
+                // Field + 37 px button, 8 px apart (mockup of the "Ajouter une propriété" page:
+                // the Form component of Figma has 5 px). The field takes the remaining width
+                <div className="flex items-center gap-2">
                     {field}
                     {props.variant === "add_image" ? (
                         <button type="button" onClick={props.onAdd} aria-label={props.actionLabel} className="input-add">

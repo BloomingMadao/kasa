@@ -5,10 +5,11 @@ import { cleanup } from "@testing-library/react"
 import "@testing-library/jest-dom/vitest"
 
 // After each test: removes what was rendered, and empties localStorage,
-// so every test starts from a blank page (no favorite left by the previous test)
+// so every test starts from a blank page (no favorite left by the previous test).
+// (The tests of the server code run in Node.js, "@vitest-environment node": no localStorage there)
 afterEach(() => {
     cleanup()
-    localStorage.clear()
+    if (typeof localStorage !== "undefined") localStorage.clear()
 })
 
 // next/image needs the Next.js server to optimize the images: in the tests it is
