@@ -27,7 +27,6 @@ vi.mock("@/app/lib/api", () => ({
     register,
     // Also imported by actions.ts, not used by these tests
     createProperty: vi.fn(),
-    uploadImage: vi.fn(),
     addRating: vi.fn(),
     addFavorite: vi.fn(),
     removeFavorite: vi.fn(),

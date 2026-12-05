@@ -18,7 +18,6 @@ import {
   login,
   register,
   createProperty,
-  uploadImage,
   addRating,
   addFavorite,
   removeFavorite,
@@ -28,6 +27,7 @@ import {
 } from "@/app/lib/api";
 import type { ApiError, AuthData } from "@/app/lib/types";
 import { propertyUrl } from "@/app/lib/utils";
+import { EQUIPMENTS, MAX_PICTURES, MAX_TAG_LENGTH, POSTAL_CODE_REGEX } from "@/app/lib/property-form";
 
 /** Role of the new accounts. "owner": every member can add a property (the Header shows
  *  "Ajouter un logement" to everyone, and the sign-up page says "partagez vos propres lieux").
@@ -164,22 +164,21 @@ export async function logout() {
   redirect("/login");
 }
 
-/** What the user typed in the "Ajouter un logement" form */
+/** What the user typed in the "Ajouter une propriété" form, sent back after an error
+ *  to fill the fields again (the images and the categories stay in the page: React state) */
 export type PropertyFormValues = {
   title: string;
   description: string;
+  postalCode: string;
   location: string;
   price: string;
-  cover: string;
-  pictures: string[];
+  hostName: string;
   equipments: string[];
-  tags: string[];
 };
 
 /** What the property action returns to the form (error) */
 export type PropertyFormState =
   | {
-      success: boolean;
       message: string;
       errors: string[];
       values: PropertyFormValues;
@@ -194,19 +193,21 @@ function getTexts(formData: FormData, name: string): string[] {
     .filter(Boolean);
 }
 
-/** The files of an <input type="file">, without the empty one sent when no file was chosen */
-function getFiles(formData: FormData, name: string): File[] {
-  return formData.getAll(name).filter((value): value is File => value instanceof File && value.size > 0);
-}
+/** URL of an image sent by /api/upload: "/uploads/…" (backend) or "/api/mock-uploads/…" (mock).
+ *  Any other URL is refused: next/image only shows the images of this site and of the sites
+ *  listed in next.config.ts, a link to another site would break the pages */
+const UPLOADED_IMAGE = /^\/(uploads|api\/mock-uploads)\/[\w.-]+$/;
 
 /**
- * "Ajouter un logement" form. Names of the fields (name="..."):
- *  - title (required), description, location, price (price per night, in euros)
- *  - cover: URL of the cover image, and/or coverFile: an image file (<input type="file">)
- *  - pictures: one field per image URL (Input variant "add_image" / "delete_image"),
- *    and/or pictureFiles: image files (<input type="file" multiple>)
- *  - equipments: one checkbox per equipment (Input variant "checkbox", value="Wi-Fi"...)
- *  - tags: one hidden field per tag (<input type="hidden" name="tags" value="...">)
+ * "Ajouter une propriété" form (app/components/AddPropertyForm). Names of the fields (name="..."):
+ *  - title, description, postalCode, location, price (price per night, in euros)
+ *  - cover, pictures (one per image), hostPicture: URLs given by /api/upload
+ *    (the files are sent before, as soon as they are chosen: see app/api/upload/route.ts)
+ *  - hostName: name of the host (filled with the name of the account)
+ *  - equipments: one checkbox per equipment (value="WIFI"...)
+ *  - tags: one hidden field per selected category
+ * Backlog: required fields (title, description, location, price, photos, equipments),
+ * checked here even if the page already checks them (the page can be bypassed).
  */
 export async function createPropertyAction(
   _previousState: PropertyFormState,
@@ -217,66 +218,77 @@ export async function createPropertyAction(
   const values: PropertyFormValues = {
     title: getText(formData, "title"),
     description: getText(formData, "description"),
+    postalCode: getText(formData, "postalCode"),
     location: getText(formData, "location"),
     price: getText(formData, "price"),
-    cover: getText(formData, "cover"),
-    pictures: getTexts(formData, "pictures"),
+    hostName: getText(formData, "hostName"),
     equipments: getTexts(formData, "equipments"),
-    tags: getTexts(formData, "tags"),
   };
-  const coverFile = getFiles(formData, "coverFile")[0];
-  const pictureFiles = getFiles(formData, "pictureFiles");
+  const cover = getText(formData, "cover");
+  const pictures = getTexts(formData, "pictures");
+  const hostPicture = getText(formData, "hostPicture");
+  const tags = [...new Set(getTexts(formData, "tags"))]; // without duplicates
 
-  // 2. Check the fields (the browser's "required" can be bypassed)
-  //    (an empty price is allowed: the backend then puts 80 € per night)
-  const price = Number(values.price.replace(",", ".")); // "89,50" → 89.5
-  const errors: string[] = [];
-  if (!values.title) errors.push("Le titre est obligatoire");
-  if (values.price && (!Number.isFinite(price) || price <= 0)) errors.push("Le prix par nuit doit être un nombre positif");
-  if ([coverFile, ...pictureFiles].some((file) => file && !file.type.startsWith("image/"))) {
-    errors.push("Seules les images sont acceptées (JPG, PNG, WebP...)");
-  }
-  if (errors.length > 0) {
-    return { success: false, message: "Le logement n'a pas pu être ajouté", errors, values };
-  }
-
-  // 3. The backend requires the host of the property (host_id): the logged-in user
+  // 2. The logged-in user: the default host of the property
   const user = await getCurrentUser();
   if (!user) {
-    return { success: false, message: "Connectez-vous pour ajouter un logement", errors: [], values };
+    return { message: "Connectez-vous pour ajouter un logement", errors: [], values };
   }
 
-  // 4. Send the image files first: the backend gives back a URL for each one,
-  //    used like a URL typed in the form
-  let cover = values.cover;
-  if (coverFile) {
-    const upload = await uploadImage(coverFile, "property-cover");
-    if (!upload.success) return { success: false, message: upload.message, errors: [], values };
-    cover = upload.data.url;
+  // 3. Check the fields (the browser's "required" can be bypassed).
+  //    Price: "89,50" (French) → 89.5. The spaces are removed ("1 200" → 1200)
+  const price = Number(values.price.replace(",", ".").replace(/\s/g, ""));
+  const hostPictureIsValid = !hostPicture || hostPicture === user.picture || UPLOADED_IMAGE.test(hostPicture);
+  const errors: string[] = [];
+  if (!values.title) errors.push("Le titre est obligatoire");
+  if (!values.description) errors.push("La description est obligatoire");
+  if (!POSTAL_CODE_REGEX.test(values.postalCode)) errors.push("Le code postal doit contenir 5 chiffres");
+  if (!values.location) errors.push("La localisation est obligatoire");
+  if (!values.price) errors.push("Le prix par nuit est obligatoire");
+  else if (!Number.isFinite(price) || price <= 0) errors.push("Le prix par nuit doit être un nombre positif");
+  if (!cover) errors.push("Ajoutez une image de couverture");
+  if (pictures.length === 0) errors.push("Ajoutez au moins une image du logement");
+  if (pictures.length > MAX_PICTURES) errors.push(`Ajoutez ${MAX_PICTURES} images du logement au maximum`);
+  if ([cover, ...pictures].some((url) => url && !UPLOADED_IMAGE.test(url)) || !hostPictureIsValid) {
+    errors.push("Une des images n'est pas valide\u00a0: ajoutez-la de nouveau");
   }
-  const pictures = [...values.pictures];
-  for (const file of pictureFiles) {
-    const upload = await uploadImage(file, "property-picture");
-    if (!upload.success) return { success: false, message: upload.message, errors: [], values };
-    pictures.push(upload.data.url);
+  if (!values.hostName) errors.push("Le nom de l'hôte est obligatoire");
+  if (values.equipments.length === 0) errors.push("Cochez au moins un équipement");
+  // Backlog: "Liste prédéfinie d'équipements"
+  if (values.equipments.some((equipment) => !(EQUIPMENTS as readonly string[]).includes(equipment))) {
+    errors.push("Un des équipements n'est pas dans la liste");
+  }
+  if (tags.some((tag) => tag.length > MAX_TAG_LENGTH)) {
+    errors.push(`Une catégorie ne peut pas dépasser ${MAX_TAG_LENGTH} caractères`);
+  }
+  if (errors.length > 0) {
+    return { message: "Le logement n'a pas pu être ajouté", errors, values };
   }
 
-  // 5. Call the API (the empty optional fields are not sent)
+  // 4. The host: the account itself if its name and photo were left as they were (host_id).
+  //    Otherwise host { name, picture }: the backend finds the user with this name and photo,
+  //    or creates one
+  const isAccount = values.hostName === user.name && hostPicture === (user.picture ?? "");
+  const host = isAccount
+    ? { host_id: user.id }
+    : { host: { name: values.hostName, ...(hostPicture && { picture: hostPicture }) } };
+
+  // 5. Call the API. The backend has only one "location" field: "Paris 17e (75017)"
   const response = await createProperty({
     title: values.title,
-    host_id: user.id,
-    ...(values.description && { description: values.description }),
-    ...(values.location && { location: values.location }),
-    ...(values.price && { price_per_night: price }),
-    ...(cover && { cover }),
+    description: values.description,
+    location: `${values.location} (${values.postalCode})`,
+    price_per_night: price,
+    cover,
     pictures,
     equipments: values.equipments,
-    tags: values.tags,
+    tags,
+    ...host,
   });
 
   // 6. Error: send back the message, the form keeps what was typed
   if (!response.success) {
-    return { success: false, message: response.message, errors: [], values };
+    return { message: response.message, errors: [], values };
   }
 
   // 7. Success: the pages that display properties will need to re-render,
