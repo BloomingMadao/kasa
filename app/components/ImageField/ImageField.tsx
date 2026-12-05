@@ -209,10 +209,12 @@ export default function ImageField({ label, name, purpose, max = 1, chooseLabel,
             )}
 
             {/* The real file field, hidden: the buttons above open it.
-                accept: the file chooser only shows the accepted formats */}
+                accept: the file chooser only shows the accepted formats.
+                aria-labelledby: named by the text above, like every form field (Wave: "Missing form label") */}
             <input
                 ref={fileInput}
                 type="file"
+                aria-labelledby={labelId}
                 accept={IMAGE_TYPES.join(",")}
                 multiple={max > 1}
                 hidden

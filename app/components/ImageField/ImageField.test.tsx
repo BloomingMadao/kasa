@@ -73,6 +73,10 @@ describe("ImageField (images du formulaire)", () => {
         expect(click).toHaveBeenCalledOnce()
         expect(fileInput("Image de couverture")).toHaveAttribute("accept", "image/jpeg,image/png,image/webp,image/avif,image/gif")
         expect(fileInput("Image de couverture")).not.toHaveAttribute("multiple")
+        // Even hidden, the file field is named by the text above (Wave: "Missing form label").
+        // (Its accessible name can't be read here: jsdom gives none to a hidden element)
+        const labelId = fileInput("Image de couverture").getAttribute("aria-labelledby")!
+        expect(document.getElementById(labelId)).toHaveTextContent("Image de couverture")
     })
 
     it("image choisie : aperçu et nom tout de suite, envoyée à /api/upload, puis son URL part avec le formulaire", async () => {

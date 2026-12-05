@@ -29,20 +29,25 @@ export default function ConversationItem({ href, name, picture, preview, date, u
                     {picture && <Image src={picture} alt="" fill sizes="45px" className="object-cover" />}
                 </span>
 
-                {/* Name (Inter 14 px medium) and last message (10 px grey-dark, one line) */}
+                {/* Name (Inter 14 px medium) and last message (11 px grey-dark, one line).
+                    Mockup: 10 px. 11 px at least: Wave warns about text of 10 px or less ("Very small text") */}
                 <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-[14px] leading-5 font-medium">{name}</span>
-                    <span className="mt-1 truncate text-[10px] leading-3 text-grey-dark">{preview}</span>
+                    <span className="mt-1 truncate text-[11px] leading-[14px] text-grey-dark">{preview}</span>
                 </span>
 
-                {/* Date (10 px grey-dark) and, if unread, a 6 px red-main dot 13 px under it.
+                {/* Date (11 px grey-dark, 10 px in the mockup) and, if unread, a 6 px red-main dot 13 px under it.
                     Without the dot, the date is centered vertically (mockup) */}
                 <span className="flex shrink-0 flex-col items-end gap-[13px] self-stretch justify-center">
-                    <span className="text-[10px] leading-3 text-grey-dark">{date}</span>
+                    <span className="text-[11px] leading-[14px] text-grey-dark">{date}</span>
+                    {/* "Non lu" for screen readers NEXT TO the dot, not inside it: inside, its text
+                        (black) would be on the red dot, and contrast checkers (Wave) count it,
+                        even invisible: "Very low contrast" */}
                     {unread && (
-                        <span className="size-1.5 rounded-full bg-red-main">
+                        <>
+                            <span aria-hidden="true" className="size-1.5 rounded-full bg-red-main" />
                             <span className="sr-only">Non lu</span>
-                        </span>
+                        </>
                     )}
                 </span>
             </Link>

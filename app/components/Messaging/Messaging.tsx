@@ -174,8 +174,9 @@ export default function Messaging({ me, selectedId, newContact, propertyId }: Me
                                 return (
                                     <Fragment key={message.id}>
                                         {newDay && (
-                                            // -my-4: 24 px above and under the line (instead of the 40 px between 2 messages)
-                                            <li className="-my-4 flex items-center gap-4 text-[12.5px] leading-4 text-grey-dark lg:text-[10px] lg:leading-3">
+                                            // -my-4: 24 px above and under the line (instead of the 40 px between 2 messages).
+                                            // Desktop: 11 px (10 px in the mockup: Wave warns about text of 10 px or less)
+                                            <li className="-my-4 flex items-center gap-4 text-[12.5px] leading-4 text-grey-dark lg:text-[11px] lg:leading-[14px]">
                                                 <span aria-hidden="true" className="h-px flex-1 bg-grey-dark/40" />
                                                 <time dateTime={message.sentAt}>{formatDay(message.sentAt)}</time>
                                                 <span aria-hidden="true" className="h-px flex-1 bg-grey-dark/40" />
