@@ -16,37 +16,61 @@ export interface Contact {
 /** One message of a conversation */
 export interface ChatMessage {
   id: string;
-  fromMe: boolean; // true: sent by the logged-in user (red bubble on the right)
+  /** true: sent by the logged-in user (red bubble on the right) */
+  fromMe: boolean;
   text: string;
-  sentAt: string; // ISO date, e.g. "2026-11-30T14:04:00.000Z"
+  /** ISO date, e.g. "2026-11-30T14:04:00.000Z" */
+  sentAt: string;
 }
 
 /** A conversation with one host */
 export interface Conversation {
-  id: string; // "host-3": one conversation per host
+  /** "host-3": one conversation per host */
+  id: string;
   contact: Contact;
-  messages: ChatMessage[]; // the oldest first
-  readAt: string | null; // when the user last opened it (ISO date), null = never
+  /** the oldest first */
+  messages: ChatMessage[];
+  /** when the user last opened it (ISO date), null = never */
+  readAt: string | null;
 }
 
-/** Id of the conversation with a host */
+/**
+ * Id of the conversation with a host
+ *
+ * @param contactId - id of the host
+ * @returns "host-`<id>`", e.g. "host-3"
+ */
 export function conversationId(contactId: number) {
   return `host-${contactId}`;
 }
 
-/** Unread: the last message comes from the host and arrived after the last opening */
+/**
+ * Unread: the last message comes from the host and arrived after the last opening
+ *
+ * @param conversation - the conversation
+ * @returns true when its red dot must be shown
+ */
 export function isUnread(conversation: Conversation) {
   const last = conversation.messages.at(-1);
   return Boolean(last && !last.fromMe && (!conversation.readAt || last.sentAt > conversation.readAt));
 }
 
-/** The conversations, the one with the most recent message first */
+/**
+ * The conversations, the one with the most recent message first
+ *
+ * @param conversations - the conversations (not changed)
+ * @returns a new list, sorted
+ */
 export function sortConversations(conversations: Conversation[]) {
   const lastDate = (conversation: Conversation) => conversation.messages.at(-1)?.sentAt ?? "";
   return [...conversations].sort((a, b) => lastDate(b).localeCompare(lastDate(a)));
 }
 
-/** A unique id for a new message (Date.now + random: enough for a list in one browser) */
+/**
+ * A unique id for a new message (Date.now + random: enough for a list in one browser)
+ *
+ * @returns the id
+ */
 export function newMessageId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -59,17 +83,34 @@ const TIME = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digi
 const DAY_MONTH = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit" });
 const FULL_DATE = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
 
-/** "14:04" */
+/**
+ * "14:04"
+ *
+ * @param iso - ISO date
+ * @returns hours and minutes, on 2 digits
+ */
 export function formatTime(iso: string) {
   return TIME.format(new Date(iso));
 }
 
-/** Same day (in the time zone of the browser) */
+/**
+ * Same day (in the time zone of the browser)
+ *
+ * @param a - first date
+ * @param b - second date
+ * @returns true when both are on the same day
+ */
 export function isSameDay(a: Date, b: Date) {
   return a.toDateString() === b.toDateString();
 }
 
-/** Date of the last message in the list: "14:04" today, "Hier", or "28/11" */
+/**
+ * Date of the last message in the list: "14:04" today, "Hier", or "28/11"
+ *
+ * @param iso - ISO date of the message
+ * @param now - date of today (given by the tests)
+ * @returns the date to show
+ */
 export function formatListDate(iso: string, now = new Date()) {
   const date = new Date(iso);
   if (isSameDay(date, now)) return formatTime(iso);
@@ -79,7 +120,12 @@ export function formatListDate(iso: string, now = new Date()) {
   return DAY_MONTH.format(date);
 }
 
-/** Separator between 2 days of a conversation: "03 Septembre 2025" (capital letter, like the mockup) */
+/**
+ * Separator between 2 days of a conversation: "03 Septembre 2025" (capital letter, like the mockup)
+ *
+ * @param iso - ISO date of the message
+ * @returns the day, e.g. "03 Septembre 2025"
+ */
 export function formatDay(iso: string) {
   return FULL_DATE.format(new Date(iso)).replace(/ (\p{L})/u, (_, letter: string) => ` ${letter.toUpperCase()}`);
 }
@@ -90,7 +136,7 @@ export function formatDay(iso: string) {
 
 const S3 = "https://s3-eu-west-1.amazonaws.com/course.oc-static.com/projects/front-end-kasa-project";
 
-// Hosts of the demo data (same ids, names and photos as in mock-data.ts and the backend seed)
+/** Hosts of the demo data (same ids, names and photos as in mock-data.ts and the backend seed) */
 const HOSTS: Record<string, Contact> = {
   nathalie: { id: 1, name: "Nathalie Jean", picture: `${S3}/profile-picture-12.jpg` },
   della: { id: 2, name: "Della Case", picture: `${S3}/profile-picture-1.jpg` },
@@ -99,7 +145,12 @@ const HOSTS: Record<string, Contact> = {
   adrien: { id: 7, name: "Adrien Chiran", picture: `${S3}/profile-picture-6.jpg` },
 };
 
-/** The demo conversations, dated from `now` (today, yesterday, a few days ago) */
+/**
+ * The demo conversations, dated from `now` (today, yesterday, a few days ago)
+ *
+ * @param now - date of today (given by the tests)
+ * @returns 5 conversations, 2 of them unread
+ */
 export function demoConversations(now = new Date()): Conversation[] {
   // ISO date `daysAgo` days before now, at hours:minutes
   const at = (daysAgo: number, hours: number, minutes: number) => {

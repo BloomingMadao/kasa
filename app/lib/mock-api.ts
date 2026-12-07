@@ -111,7 +111,7 @@ const sqliteNow = () => new Date().toISOString().slice(0, 19).replace("T", " ");
 const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 const findUser = (id: number) => users.find((user) => user.id === Number(id));
-// Like SQLite "WHERE email = ?": the case counts ("Lea@kasa.fr" is not "lea@kasa.fr")
+/** Like SQLite "WHERE email = ?": the case counts ("Lea@kasa.fr" is not "lea@kasa.fr") */
 const findUserByEmail = (email: string) => users.find((user) => user.email === email);
 const findProperty = (id: string) => properties.find((property) => property.id === id);
 
@@ -554,8 +554,8 @@ export async function updateUser(
 
 /** POST /api/uploads/image (owner or admin).
  *  The image is kept in the memory of the server (mockImages above) and shown by the route
- *  /api/mock-uploads/<file name> (the real backend saves it in public/uploads and returns
- *  "/uploads/<file name>"). File name built like the backend's: date + 8 random characters */
+ *  /api/mock-uploads/`<file name>` (the real backend saves it in public/uploads and returns
+ *  "/uploads/`<file name>`"). File name built like the backend's: date + 8 random characters */
 export async function uploadImage(
   token: string | undefined,
   file: File,

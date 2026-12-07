@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Logo_picto from "@/public/image/logo-kasa-picto.svg"
+/** Footer of every page: picto of the logo and copyright (mockup). */
 export default function Footer(){
 
     const currentYear : string = new Date().getFullYear().toString()

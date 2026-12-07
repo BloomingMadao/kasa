@@ -4,20 +4,26 @@ import Image from "next/image"
 import Icon from "@/app/components/Icon/Icon"
 
 type PropertyGalleryProps = {
+    /** URLs of the photos, the first one is shown big */
     pictures: string[]
-    title: string // title of the property, for the alt text of the photos
+    /** title of the property, for the alt text of the photos */
+    title: string
 }
 
-// Mockup: 4 small photos next to (desktop) or under (mobile) the big one
+/** Mockup: 4 small photos next to (desktop) or under (mobile) the big one */
 const THUMBNAIL_COUNT = 4
 
-// Arrows of the carousel (not in the mockup): 32 px white circle, black arrow.
-// Only shown when there are at least 2 photos (backlog).
+/**
+ * Arrows of the carousel (not in the mockup): 32 px white circle, black arrow.
+ * Only shown when there are at least 2 photos (backlog).
+ */
 const ARROW_CLASSES =
     "absolute top-1/2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/80 text-black shadow-sm transition-colors hover:bg-white"
 
-// Photos of the property: the big photo is a carousel (arrows, keyboard, loop),
-// the small photos show the next ones and open them on click.
+/**
+ * Photos of the property: the big photo is a carousel (arrows, keyboard, loop),
+ * the small photos show the next ones and open them on click.
+ */
 export default function PropertyGallery({ pictures, title }: PropertyGalleryProps) {
     // Index of the photo shown in the big frame
     const [current, setCurrent] = useState(0)

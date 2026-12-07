@@ -2,6 +2,10 @@
 import { useRouter } from "next/navigation"
 import Button from "@/app/components/Button/Button"
 
+/**
+ * Buttons of the 404 page (app/not-found.tsx): back to the previous page, or to the homepage.
+ * "use client": router.back() needs the history of the browser.
+ */
 export default function NotFoundActions(){
     const router = useRouter()
 

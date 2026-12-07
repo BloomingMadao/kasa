@@ -4,7 +4,7 @@
  * ============================================================================
  *  What search engines read to understand a page, beyond its text:
  *  "this site is the organization Kasa", "this page offers a stay at 100 € a night"…
- *  Shown by <JsonLd> (app/components/JsonLd/JsonLd.tsx), invisible on screen.
+ *  Shown by `<JsonLd>` (app/components/JsonLd/JsonLd.tsx), invisible on screen.
  *  Vocabulary: https://schema.org — Test: Google "Rich Results Test" (rich results).
  *  Google's rule: only describe what is VISIBLE on the page.
  * ============================================================================
@@ -18,6 +18,8 @@ import { propertyUrl } from "./utils";
  * Page "À propos": Kasa as an Organization. Google reads it on the home page or on the page
  * that describes the organization: here "À propos" (the home page needs an account).
  * description: the first sentence of the page (only what the page shows).
+ *
+ * @returns the JSON-LD object (schema.org Organization)
  */
 export function organizationJsonLd() {
   return {
@@ -35,6 +37,9 @@ export function organizationJsonLd() {
  * Page of a property: a Product (schema.org: "any offered product or service",
  * e.g. "the rental of a car") whose Offer is the price of a night.
  * Only what the page shows: title, description, photos, price, host, rating, equipments.
+ *
+ * @param property - the property shown by the page
+ * @returns the JSON-LD object (schema.org Product with its Offer, and its rating if any)
  */
 export function propertyJsonLd(property: PropertyDetail) {
   const url = `${SITE_URL}${propertyUrl(property)}`;

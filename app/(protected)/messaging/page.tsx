@@ -7,12 +7,14 @@ export const metadata: Metadata = {
     title: "Messagerie"
 }
 
-// Messaging page.
-// URL parameters (searchParams):
-// - ?c=host-3: the conversation to open
-// - ?property=c67ab8a7: the host of this property is added to the list (buttons of the property
-//   page: "Contacter l’hôte" → ?property= alone, no conversation open;
-//   "Envoyer un message" → ?property=…&c=host-…, the conversation with the host open)
+/**
+ * Messaging page.
+ * URL parameters (searchParams):
+ * - ?c=host-3: the conversation to open
+ * - ?property=c67ab8a7: the host of this property is added to the list (buttons of the property
+ *   page: "Contacter l’hôte" → ?property= alone, no conversation open;
+ *   "Envoyer un message" → ?property=…&c=host-…, the conversation with the host open)
+ */
 export default async function MessagingPage({ searchParams }: PageProps<"/messaging">) {
     const { c, property } = await searchParams
     const user = await getCurrentUser()

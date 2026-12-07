@@ -1,0 +1,59 @@
+import { ColorItem, ColorPalette, Meta, Typeset } from "@storybook/addon-docs/blocks"
+
+<Meta title="Introduction" />
+
+# Kasa — catalogue des composants
+
+Chaque composant de l’application est affiché seul, avec ses variantes. Le panneau **Controls**
+permet de changer ses props, **Accessibility** vérifie la story avec axe (contrastes, noms,
+rôles…) et l’onglet **Docs** de chaque composant liste ses props et toutes ses stories.
+
+```shell
+pnpm storybook        # http://localhost:6006
+pnpm build-storybook  # version statique dans storybook-static/
+```
+
+## Organisation
+
+- **Design system** : les composants de la maquette Figma (Button, Input, CheckBox, Tag, Icon,
+  Alert, Spinner, Collapse, InputMenu)
+- **Mise en page** : Header (ordinateur), MobileNav (mobile), Footer, Loader, boutons de la page 404
+- **Logements** : carte d’un logement, cœur des favoris, liste des favoris, galerie de photos,
+  carte de l’hôte
+- **Messagerie** : conversation de la liste, message, champ d’envoi, page complète
+- **Formulaires** : connexion / inscription, ajout d’une propriété, champ image, catégories
+
+Les stories sont à côté de leur composant : `app/components/Button/Button.stories.tsx`.
+
+## Sans serveur
+
+Storybook n’affiche que le navigateur, sans le serveur Next.js :
+
+- les **Server Actions** (`app/lib/actions.ts` : connexion, ajout d’un logement…) sont remplacées
+  par des fonctions qui ne font rien (`sb.mock` dans `.storybook/preview.tsx`). Une story peut
+  choisir leur réponse, par exemple « Connexion refusée » ;
+- l’envoi des images (`/api/upload`) est simulé dans les stories des formulaires ;
+- les favoris et les conversations sont lus dans le `localStorage`, comme dans l’application.
+
+## Couleurs
+
+Les couleurs du thème (`@theme` de `app/globals.css`) :
+
+<ColorPalette>
+    <ColorItem title="red-main" subtitle="Boutons, liens" colors={{ "red-main": "#99331A" }} />
+    <ColorItem title="orange-dark" subtitle="Survol, messages envoyés" colors={{ "orange-dark": "#842C16" }} />
+    <ColorItem title="orange-light" subtitle="Fond des pages" colors={{ "orange-light": "#FFFBF9" }} />
+    <ColorItem title="grey-light" subtitle="Bordures, tags" colors={{ "grey-light": "#F5F5F5" }} />
+    <ColorItem title="grey-dark" subtitle="Textes secondaires" colors={{ "grey-dark": "#565656" }} />
+    <ColorItem title="black" subtitle="Textes" colors={{ black: "#0D0D0D" }} />
+</ColorPalette>
+
+## Typographie
+
+Inter (Google Fonts, chargée avec `next/font`). Plus aucun texte sous 11 px (alerte Wave « Very small text »).
+
+<Typeset
+    fontFamily="var(--font-inter), Helvetica, sans-serif"
+    fontSizes={[11, 12, 14, 16, 18, 24, 32]}
+    sampleText="Chez Kasa, chaque voyage mérite un lieu unique"
+/>

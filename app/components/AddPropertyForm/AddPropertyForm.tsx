@@ -12,18 +12,24 @@ import { createPropertyAction, type PropertyFormState } from "@/app/lib/actions"
 import { EQUIPMENTS, MAX_PICTURES } from "@/app/lib/property-form"
 
 type AddPropertyFormProps = {
-    // The logged-in user: their name and photo fill "Nom de l’hôte" and "Photo de profil"
-    // (left as they are, the user is the host of the property: see createPropertyAction)
+    /**
+     * The logged-in user: their name and photo fill "Nom de l’hôte" and "Photo de profil"
+     * (left as they are, the user is the host of the property: see createPropertyAction)
+     */
     account: { name: string; picture: string | null }
 }
 
-// White card of the mockups: 1 px grey-light line, 10 px corners.
-// Mobile: content 16 px from the edges (15 px + the 1 px line)
+/**
+ * White card of the mockups: 1 px grey-light line, 10 px corners.
+ * Mobile: content 16 px from the edges (15 px + the 1 px line)
+ */
 const CARD = "rounded-[10px] border border-grey-light bg-white p-[15px]"
 
-// Desktop, the 2 cards on the right of the first line ("Image…", "Nom de l’hôte"): they share
-// the height of the card on the left (flex-1), their content is centered vertically
-// (48 px above and under it in the mockup), 80 px from the left and right edges
+/**
+ * Desktop, the 2 cards on the right of the first line ("Image…", "Nom de l’hôte"): they share
+ * the height of the card on the left (flex-1), their content is centered vertically
+ * (48 px above and under it in the mockup), 80 px from the left and right edges
+ */
 const SIDE_CARD = "flex flex-col justify-center gap-4 lg:flex-1 lg:px-[79px] lg:py-[47px]"
 
 /** File name at the end of a URL: ".../profile-picture-12.jpg" → "profile-picture-12.jpg" */
@@ -31,11 +37,13 @@ function fileName(url: string) {
     return decodeURIComponent(url.split("?")[0].split("/").pop() ?? url)
 }
 
-// Form of the "Ajouter une propriété" page (mockups: desktop and mobile).
-// Same way of working as AuthForm: useActionState + the Server Action createPropertyAction,
-// which checks the fields and sends back the errors (shown in an <Alert>) and what was typed.
-// Mobile: the 5 cards one under the other, 16 px apart.
-// Desktop (lg:): 2 columns, 16 px apart, 40 px between the 2 lines of cards.
+/**
+ * Form of the "Ajouter une propriété" page (mockups: desktop and mobile).
+ * Same way of working as AuthForm: useActionState + the Server Action createPropertyAction,
+ * which checks the fields and sends back the errors (shown in an `<Alert>`) and what was typed.
+ * Mobile: the 5 cards one under the other, 16 px apart.
+ * Desktop (lg:): 2 columns, 16 px apart, 40 px between the 2 lines of cards.
+ */
 export default function AddPropertyForm({ account }: AddPropertyFormProps) {
     // state: what the action returned (undefined at first, then the error if any).
     // 3rd argument: page where the form is sent if it's submitted before the JavaScript has loaded

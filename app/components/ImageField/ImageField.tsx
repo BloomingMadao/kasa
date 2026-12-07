@@ -9,27 +9,33 @@ import { NETWORK_ERROR_MESSAGE } from "@/app/lib/utils"
 
 /** An image of the field */
 type ImageItem = {
+    /** Unique key of the image in the list (React key) */
     key: string
-    name: string // file name, shown in the field
-    preview: string // what the thumbnail shows: a local copy of the file ("blob:…") or its URL
-    url: string | null // URL given by /api/upload (null while the image is being sent)
+    /** file name, shown in the field */
+    name: string
+    /** what the thumbnail shows: a local copy of the file ("blob:…") or its URL */
+    preview: string
+    /** URL given by /api/upload (null while the image is being sent) */
+    url: string | null
 }
 
 type ImageFieldProps = {
-    // Text above the field, e.g. "Image de couverture"
+    /** Text above the field, e.g. "Image de couverture" */
     label: string
-    // Name of the hidden fields sent with the form (one per image): "cover", "pictures"…
+    /** Name of the hidden fields sent with the form (one per image): "cover", "pictures"… */
     name: string
-    // What the image is for (the backend keeps it with the file)
+    /** What the image is for (the backend keeps it with the file) */
     purpose: UploadPurpose
-    // 1 (default): one image, a new one replaces it. More: a list of images (up to max)
+    /** 1 (default): one image, a new one replaces it. More: a list of images (up to max) */
     max?: number
-    // Name of the "+" button for screen readers (it has no text), e.g. "Choisir l'image de couverture"
+    /** Name of the "+" button for screen readers (it has no text), e.g. "Choisir l'image de couverture" */
     chooseLabel: string
-    // Red text button under the field (mockup: "+Ajouter une image"), shown while there is room
-    // for an image. None if not given
+    /**
+     * Red text button under the field (mockup: "+Ajouter une image"), shown while there is room
+     * for an image. None if not given
+     */
     addText?: string
-    // Image already there when the page opens (e.g. the photo of the account)
+    /** Image already there when the page opens (e.g. the photo of the account) */
     initial?: { url: string; name: string } | null
 }
 
@@ -53,14 +59,16 @@ async function sendImage(file: File, purpose: UploadPurpose): Promise<{ url: str
     }
 }
 
-// Image field of the "Ajouter une propriété" form (mockup: field + red "+" button,
-// like the "add_image" variant of Input). The images are sent as soon as they are chosen
-// (see app/api/upload/route.ts), the form only sends their URLs (hidden fields).
-// - Empty: the field and the "+" button open the file chooser of the computer / phone
-// - With an image: a thumbnail (backlog: "Aperçu des images") and the file name in the field,
-//   and a red "×" to remove it (like the "delete_image" variant of Input)
-// - While an image is being sent: thumbnail faded, spinner instead of the "×".
-//   data-uploading: the form checks it to wait for the end of the sending (AddPropertyForm)
+/**
+ * Image field of the "Ajouter une propriété" form (mockup: field + red "+" button,
+ * like the "add_image" variant of Input). The images are sent as soon as they are chosen
+ * (see app/api/upload/route.ts), the form only sends their URLs (hidden fields).
+ * - Empty: the field and the "+" button open the file chooser of the computer / phone
+ * - With an image: a thumbnail (backlog: "Aperçu des images") and the file name in the field,
+ *   and a red "×" to remove it (like the "delete_image" variant of Input)
+ * - While an image is being sent: thumbnail faded, spinner instead of the "×".
+ *   data-uploading: the form checks it to wait for the end of the sending (AddPropertyForm)
+ */
 export default function ImageField({ label, name, purpose, max = 1, chooseLabel, addText, initial = null }: ImageFieldProps) {
     const labelId = useId()
     const fileInput = useRef<HTMLInputElement>(null)

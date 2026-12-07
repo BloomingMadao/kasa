@@ -1,20 +1,28 @@
 import Image from "next/image"
 
 type MessageItemProps = {
+    /** Name of the author, above the bubble */
     author: string
+    /** Their photo (null: grey circle) */
     picture: string | null
+    /** Text of the message (line breaks kept) */
     text: string
-    time: string // "14:04"
-    sentAt: string // ISO date, for <time dateTime>
-    mine: boolean // sent by the logged-in user: on the right, red bubble
+    /** "14:04" */
+    time: string
+    /** ISO date, for `<time dateTime>` */
+    sentAt: string
+    /** sent by the logged-in user: on the right, red bubble */
+    mine: boolean
 }
 
-// One message of a conversation (mockup): 28 px photo, then "Name • time" above the bubble.
-// - message of the host: on the left, white bubble with a grey-light border
-// - message of the user: on the right (flex-row-reverse), orange-dark bubble, white text
-// Mobile: text 14 px (20 px lines). Desktop (lg:): 11 px (15 px lines). Name/time: 11 px.
-// (Mockup: 10 px text, 8.5 / 7.5 px name/time on desktop / mobile. 11 px at least: Wave warns
-// about text of 10 px or less, "Very small text")
+/**
+ * One message of a conversation (mockup): 28 px photo, then "Name • time" above the bubble.
+ * - message of the host: on the left, white bubble with a grey-light border
+ * - message of the user: on the right (flex-row-reverse), orange-dark bubble, white text
+ * Mobile: text 14 px (20 px lines). Desktop (lg:): 11 px (15 px lines). Name/time: 11 px.
+ * (Mockup: 10 px text on desktop, name/time 8.5 px on mobile and 7.5 px on desktop. 11 px at least: Wave warns
+ * about text of 10 px or less, "Very small text")
+ */
 export default function MessageItem({ author, picture, text, time, sentAt, mine }: MessageItemProps) {
     return (
         <li className={`flex items-start gap-1.5 ${mine ? "flex-row-reverse" : ""}`}>

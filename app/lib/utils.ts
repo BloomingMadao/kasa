@@ -81,10 +81,18 @@ const CONTEXT_MESSAGES = {
   },
 } satisfies Record<string, Record<number, string>>;
 
+/** Where the error happened, to choose the message: "login", "property", "upload"… */
 export type ErrorContext = keyof typeof CONTEXT_MESSAGES;
 
-/** Example: errorMessage(401, "login") → "Email ou mot de passe incorrect"
- *  backendError: the backend's message, e.g. "title is required" → "Le titre est obligatoire" */
+/**
+ * Example: errorMessage(401, "login") → "Email ou mot de passe incorrect"
+ * backendError: the backend's message, e.g. "title is required" → "Le titre est obligatoire"
+ *
+ * @param status - HTTP code of the answer (0: the backend can't be reached)
+ * @param context - where the error happened (login, property, upload…)
+ * @param backendError - message of the backend, translated when it is known
+ * @returns the message in French to show
+ */
 export function errorMessage(status: number, context?: ErrorContext, backendError?: string): string {
   const contextMessages: Record<number, string> = context ? CONTEXT_MESSAGES[context] : {};
   return (
@@ -108,7 +116,12 @@ export const ROLE_LABELS: Record<Role, string> = {
   admin: "Administrateur",
 };
 
-/** Example: formatPrice(95) → "95 €", formatPrice(89.5) → "89,50 €" */
+/**
+ * Example: formatPrice(95) → "95 €", formatPrice(89.5) → "89,50 €"
+ *
+ * @param price - price in euros
+ * @returns the price written the French way
+ */
 export function formatPrice(price: number): string {
   return price.toLocaleString("fr-FR", {
     style: "currency",
@@ -117,9 +130,14 @@ export function formatPrice(price: number): string {
   });
 }
 
-/** Example: formatDate("2026-11-26 13:56:34") → "26 novembre 2026"
- *  (The backend gives the dates of SQLite, in UTC time and without "T" nor "Z":
- *  they are completed so that every browser reads them the same way) */
+/**
+ * Example: formatDate("2026-11-26 13:56:34") → "26 novembre 2026"
+ * (The backend gives the dates of SQLite, in UTC time and without "T" nor "Z":
+ * they are completed so that every browser reads them the same way)
+ *
+ * @param date - date given by the backend
+ * @returns the date in French, or "" when there is none
+ */
 export function formatDate(date: string | null | undefined): string {
   if (!date) return "";
   const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(date) ? `${date.replace(" ", "T")}Z` : date;
@@ -134,6 +152,9 @@ export function formatDate(date: string | null | undefined): string {
 /**
  * URL of the page of a property: /property/appartement-cosy (its slug, readable).
  * Only the slug: the page doesn't accept an id (see app/(protected)/property/[slug]/page.tsx).
+ *
+ * @param property - the property (only its slug is used)
+ * @returns the address of its page
  */
 export function propertyUrl(property: Pick<Property, "slug">): string {
   return `/property/${encodeURIComponent(property.slug)}`;

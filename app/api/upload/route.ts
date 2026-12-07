@@ -22,6 +22,11 @@ function fail(status: number, error: string) {
     return NextResponse.json({ error }, { status })
 }
 
+/**
+ * Receives one image (form fields "file" and "purpose"), checks it, sends it to the backend.
+ * @param request - multipart/form-data request sent by ImageField
+ * @returns 201 { url } or 4xx / 5xx { error } (message in French)
+ */
 export async function POST(request: Request) {
     // The form sent by the page: file (the image) + purpose (what it is for)
     let formData: FormData

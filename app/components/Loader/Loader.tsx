@@ -1,13 +1,15 @@
 import Image from "next/image"
 import Logo from "@/public/image/logo-kasa-full.svg"
 
-// The 3 dots (their position in the row: 0, 1, 2)
+/** The 3 dots (their position in the row: 0, 1, 2) */
 const DOTS = [0, 1, 2]
 
-// Loading indicator: the Kasa logo, and under it 3 red-main dots that bob up and down one after
-// the other (a wave). Same idea as "Bobbing Dots" (Loading UI), redone in CSS: no extra library.
-// No "use client": a CSS animation needs no JavaScript, so it also works in a Server Component
-// (e.g. loading.tsx).
+/**
+ * Loading indicator: the Kasa logo, and under it 3 red-main dots that bob up and down one after
+ * the other (a wave). Same idea as "Bobbing Dots" (Loading UI), redone in CSS: no extra library.
+ * No "use client": a CSS animation needs no JavaScript, so it also works in a Server Component
+ * (e.g. loading.tsx).
+ */
 export default function Loader() {
     return (
         // role="status": screen readers announce the text inside ("Chargement en cours")

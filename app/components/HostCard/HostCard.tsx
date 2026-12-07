@@ -5,18 +5,22 @@ import { conversationId } from "@/app/lib/messages"
 import type { PropertyHost } from "@/app/lib/types"
 
 type HostCardProps = {
-    // Id of the property: the buttons open the conversation with its host
+    /** Id of the property: the buttons open the conversation with its host */
     propertyId: string
+    /** The host: name and photo (none: "Hôte inconnu") */
     host?: PropertyHost
-    // Average rating of the property (0 = no rating: the badge is hidden)
+    /** Average rating of the property (0 = no rating: the badge is hidden) */
     rating?: number
+    /** Extra classes on the card */
     className?: string
 }
 
-// "Votre hôte" card of the property page: photo, name, rating and the 2 contact buttons.
-// Mockup: white, 1 px grey-light border, 10 px corners, content 24 px from the edges
-// (1 px border + 23 px: in Figma the border is drawn inside the card).
-// 22 px on top: the title's text is 28 px under the top edge, like in Figma.
+/**
+ * "Votre hôte" card of the property page: photo, name, rating and the 2 contact buttons.
+ * Mockup: white, 1 px grey-light border, 10 px corners, content 24 px from the edges
+ * (1 px border + 23 px: in Figma the border is drawn inside the card).
+ * 22 px on top: the title's text is 28 px under the top edge, like in Figma.
+ */
 export default function HostCard({ propertyId, host, rating = 0, className = "" }: HostCardProps) {
     return (
         <section className={`rounded-[10px] border border-grey-light bg-white px-[23px] pt-[22px] pb-6 ${className}`}>

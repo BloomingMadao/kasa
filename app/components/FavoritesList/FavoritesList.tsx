@@ -5,13 +5,15 @@ import { useFavorites } from "@/app/context/FavoritesContext"
 import type { Property } from "@/app/lib/types"
 
 type FavoritesListProps = {
-    // All the properties (from the API): the list keeps the favorite ones
+    /** All the properties (from the API): the list keeps the favorite ones */
     properties: Property[]
 }
 
-// Cards of the favorite properties ("Vos favoris" page).
-// "use client": the favorites are in localStorage, which only exists in the browser.
-// When a heart is clicked here, the property leaves the favorites: its card disappears at once.
+/**
+ * Cards of the favorite properties ("Vos favoris" page).
+ * "use client": the favorites are in localStorage, which only exists in the browser.
+ * When a heart is clicked here, the property leaves the favorites: its card disappears at once.
+ */
 export default function FavoritesList({ properties }: FavoritesListProps) {
     const { favoriteIds, ready } = useFavorites()
 

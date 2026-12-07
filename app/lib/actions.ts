@@ -84,7 +84,13 @@ function getText(formData: FormData, name: string): string {
   return String(formData.get(name) ?? "").trim();
 }
 
-/** Login form */
+/**
+ * Login form
+ *
+ * @param _previousState - state returned last time (not used, required by useActionState)
+ * @param formData - fields email and password
+ * @returns the error and what was typed; on success, no return: redirect to /homepage
+ */
 export async function loginAction(
   _previousState: AuthFormState,
   formData: FormData
@@ -107,7 +113,13 @@ export async function loginAction(
   redirect("/homepage");
 }
 
-/** Sign-up form */
+/**
+ * Sign-up form
+ *
+ * @param _previousState - state returned last time (not used, required by useActionState)
+ * @param formData - fields lastname, firstname, email, password, terms
+ * @returns the errors and what was typed; on success, no return: redirect to /homepage
+ */
 export async function registerAction(
   _previousState: AuthFormState,
   formData: FormData
@@ -155,8 +167,12 @@ export async function registerAction(
   redirect("/homepage");
 }
 
-/** "Déconnexion": deletes the cookies of the session, then back to the login page.
- *  <form action={logout}><Button type="submit">Se déconnecter</Button></form> */
+/**
+ * "Déconnexion": deletes the cookies of the session, then back to the login page.
+ * `<form action={logout}><Button type="submit">Se déconnecter</Button></form>`
+ *
+ * @returns nothing: redirect to /login
+ */
 export async function logout() {
   const cookieStore = await cookies();
   cookieStore.delete(TOKEN_COOKIE_NAME);
@@ -200,14 +216,18 @@ const UPLOADED_IMAGE = /^\/(uploads|api\/mock-uploads)\/[\w.-]+$/;
 
 /**
  * "Ajouter une propriété" form (app/components/AddPropertyForm). Names of the fields (name="..."):
- *  - title, description, postalCode, location, price (price per night, in euros)
- *  - cover, pictures (one per image), hostPicture: URLs given by /api/upload
- *    (the files are sent before, as soon as they are chosen: see app/api/upload/route.ts)
- *  - hostName: name of the host (filled with the name of the account)
- *  - equipments: one checkbox per equipment (value="WIFI"...)
- *  - tags: one hidden field per selected category
+ * - title, description, postalCode, location, price (price per night, in euros)
+ * - cover, pictures (one per image), hostPicture: URLs given by /api/upload
+ *   (the files are sent before, as soon as they are chosen: see app/api/upload/route.ts)
+ * - hostName: name of the host (filled with the name of the account)
+ * - equipments: one checkbox per equipment (value="WIFI"...)
+ * - tags: one hidden field per selected category
  * Backlog: required fields (title, description, location, price, photos, equipments),
  * checked here even if the page already checks them (the page can be bypassed).
+ *
+ * @param _previousState - state returned last time (not used, required by useActionState)
+ * @param formData - the fields of the form (see above)
+ * @returns the errors and what was typed; on success, no return: redirect to the page of the new property
  */
 export async function createPropertyAction(
   _previousState: PropertyFormState,
@@ -311,6 +331,11 @@ export type RatingFormState =
  * "Donner un avis" form of a property. Fields: score (1 to 5), comment.
  * The id of the property is given with bind, in the client component of the form:
  *   useActionState(addRatingAction.bind(null, propertyId), undefined)
+ *
+ * @param propertyId - id of the property (given with bind)
+ * @param _previousState - state returned last time (not used, required by useActionState)
+ * @param formData - fields score and comment
+ * @returns the error, or success: true
  */
 export async function addRatingAction(
   propertyId: string,
@@ -350,6 +375,10 @@ export async function addRatingAction(
  * Called from a client component, e.g.:
  *   const result = await toggleFavoriteAction(property.id, isFavorite)
  *   if (result.error) ... (show the message)
+ *
+ * @param propertyId - id of the property
+ * @param isFavorite - true: it is a favorite now, so it is removed
+ * @returns an empty object on success, otherwise { error } with the message to show
  */
 export async function toggleFavoriteAction(
   propertyId: string,

@@ -2,17 +2,26 @@ import Image from "next/image"
 import Link from "next/link"
 
 type ConversationItemProps = {
+    /** Page of the conversation, e.g. "/messaging?c=host-1" */
     href: string
+    /** Name of the other person (the host) */
     name: string
+    /** Their photo (null: grey circle) */
     picture: string | null
-    preview: string // text of the last message (cut with "…" if too long)
-    date: string // "14:04", "Hier" or "28/11"
+    /** text of the last message (cut with "…" if too long) */
+    preview: string
+    /** "14:04", "Hier" or "28/11" */
+    date: string
+    /** Last message from the host not read yet: red dot ("Non lu" for screen readers) */
     unread: boolean
+    /** Conversation open next to the list: orange-light background (aria-current) */
     selected: boolean
 }
 
-// One conversation of the list (mockup: 60 px high, 1 px grey-light line under it,
-// 7 px between 2 conversations). The whole row is a link that opens the conversation.
+/**
+ * One conversation of the list (mockup: 60 px high, 1 px grey-light line under it,
+ * 7 px between 2 conversations). The whole row is a link that opens the conversation.
+ */
 export default function ConversationItem({ href, name, picture, preview, date, unread, selected }: ConversationItemProps) {
     return (
         <li className="border-b border-grey-light">

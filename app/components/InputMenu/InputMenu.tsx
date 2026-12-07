@@ -5,27 +5,35 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 type BaseProps = {
+    /** Text of the link */
     children: ReactNode
+    /** Look: "default" (desktop menu), "secondary" (red), "logout", "mobile", "mobile-logout" */
     variant?: "default" | "secondary" | "logout" | "mobile" | "mobile-logout"
 }
 
-// Link to a page (href)...
+/** Link to a page (href)... */
 type LinkMenuProps = BaseProps & {
+    /** Page opened by the link */
     href: string
+    /** No action with href */
     action?: undefined
 }
 
-// ...or button that runs a Server Action (action), e.g. "Se déconnecter": action={logout}.
-// Logging out changes something on the server (the session cookies are deleted):
-// that's the job of a form button, not of a link (a link only opens a page).
+/**
+ * ...or button that runs a Server Action (action), e.g. "Se déconnecter": action={logout}.
+ * Logging out changes something on the server (the session cookies are deleted):
+ * that's the job of a form button, not of a link (a link only opens a page).
+ */
 type ActionMenuProps = BaseProps & {
+    /** Server Action run by the button (e.g. logout) */
     action: (formData: FormData) => void | Promise<void>
+    /** No href with action */
     href?: undefined
 }
 
 type InputMenuProps = LinkMenuProps | ActionMenuProps
 
-// Classes defined in globals.css (@layer components)
+/** Classes defined in globals.css (@layer components) */
 const VariantClasses = {
     default: "InputMenu",
     secondary: "InputMenu-secondary",
@@ -37,15 +45,19 @@ const VariantClasses = {
     "mobile-logout": "InputMenu-mobile InputMenu-logout",
 }
 
-// True when the link leads to the current page (or to one of its sub-pages:
-// /messaging/12 keeps "Messagerie" active). "/" only matches the home page itself.
+/**
+ * True when the link leads to the current page (or to one of its sub-pages:
+ * /messaging/12 keeps "Messagerie" active). "/" only matches the home page itself.
+ */
 function isCurrentPage(pathname: string, href: string) {
     if (href === "/") return pathname === "/"
     return pathname === href || pathname.startsWith(`${href}/`)
 }
 
-// "use client": usePathname() (the current URL) only works in a client component.
-// (A Server Component like Header can still give it a Server Action: action={logout})
+/**
+ * "use client": usePathname() (the current URL) only works in a client component.
+ * (A Server Component like Header can still give it a Server Action: action={logout})
+ */
 export default function InputMenu(props: InputMenuProps){
     const pathname = usePathname()
     const className = VariantClasses[props.variant ?? "default"]

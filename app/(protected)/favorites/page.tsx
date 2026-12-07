@@ -7,9 +7,11 @@ export const metadata: Metadata = {
     title: "Vos favoris"
 }
 
-// "Vos favoris" page: the cards of the properties whose heart is red.
-// The server sends all the properties, FavoritesList (in the browser) keeps the favorite ones
-// (their ids are in localStorage, see app/context/FavoritesContext.tsx).
+/**
+ * "Vos favoris" page: the cards of the properties whose heart is red.
+ * The server sends all the properties, FavoritesList (in the browser) keeps the favorite ones
+ * (their ids are in localStorage, see app/context/FavoritesContext.tsx).
+ */
 export default async function FavoritesPage() {
     const response = await getProperties()
 

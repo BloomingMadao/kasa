@@ -3,14 +3,17 @@ import { useId, useState, type FormEvent, type KeyboardEvent } from "react"
 import Button from "@/app/components/Button/Button"
 
 type MessageFormProps = {
+    /** Called with the text (spaces around removed) when the message is sent */
     onSend: (text: string) => void
 }
 
-// Field to write a message, at the bottom of the conversation (mockup):
-// white band with a 1 px grey-light line on top, white field with a 1 px grey-light border,
-// 10 px corners, red send button (Button "icône seule", 32 px) at the bottom right.
-// Mobile: one-line field (44 px high), button centered on the right.
-// Desktop (lg:): 95 px high field, button at the bottom right.
+/**
+ * Field to write a message, at the bottom of the conversation (mockup):
+ * white band with a 1 px grey-light line on top, white field with a 1 px grey-light border,
+ * 10 px corners, red send button (Button "icône seule", 32 px) at the bottom right.
+ * Mobile: one-line field (44 px high), button centered on the right.
+ * Desktop (lg:): 95 px high field, button at the bottom right.
+ */
 export default function MessageForm({ onSend }: MessageFormProps) {
     const [text, setText] = useState("")
     const fieldId = useId()

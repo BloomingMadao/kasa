@@ -17,24 +17,30 @@ import {
 import { useConversations } from "@/app/lib/useConversations"
 
 type MessagingProps = {
-    // The logged-in user (author of the red messages)
+    /** The logged-in user (author of the red messages) */
     me: { id: number | null; name: string; picture: string | null }
-    // Conversation asked in the URL (?c=host-3), null if none
+    /** Conversation asked in the URL (?c=host-3), null if none */
     selectedId: string | null
-    // Host of the property of ?property=… (buttons of the property page), null if none:
-    // added at the top of the list if there is no conversation with them yet
+    /**
+     * Host of the property of ?property=… (buttons of the property page), null if none:
+     * added at the top of the list if there is no conversation with them yet
+     */
     newContact: Contact | null
-    // Id of that property (?property=…), kept in the links of the page: without it, the new
-    // conversation (saved only with its 1st message) would disappear from the list
+    /**
+     * Id of that property (?property=…), kept in the links of the page: without it, the new
+     * conversation (saved only with its 1st message) would disappear from the list
+     */
     propertyId: string | null
 }
 
-// Messaging block (mockups): list of the conversations + the open conversation.
-// - Desktop (lg:): both side by side in a 1059 × 814 block, 10 px corners, light shadow.
-//   Without ?c=, the most recent conversation is open. Except after "Contacter l’hôte"
-//   (?property= without ?c=): none, "Veuillez sélectionner une conversation" (not in the mockup).
-// - Mobile: the list alone, or the conversation alone when one is asked (?c=).
-// "use client": the conversations are in localStorage (useConversations).
+/**
+ * Messaging block (mockups): list of the conversations + the open conversation.
+ * - Desktop (lg:): both side by side in a 1059 × 814 block, 10 px corners, light shadow.
+ *   Without ?c=, the most recent conversation is open. Except after "Contacter l’hôte"
+ *   (?property= without ?c=): none, "Veuillez sélectionner une conversation" (not in the mockup).
+ * - Mobile: the list alone, or the conversation alone when one is asked (?c=).
+ * "use client": the conversations are in localStorage (useConversations).
+ */
 export default function Messaging({ me, selectedId, newContact, propertyId }: MessagingProps) {
     const { conversations, ready, sendMessage, markAsRead } = useConversations(me.id)
 

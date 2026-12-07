@@ -1,20 +1,22 @@
 import { useId } from "react"
 
 type SpinnerProps = {
-    // Width and height in px (16 px by default, like the icons of the buttons)
+    /** Width and height in px (16 px by default, like the icons of the buttons) */
     size?: number
-    // Extra classes, e.g. a color: className="text-red-main"
+    /** Extra classes, e.g. a color: className="text-red-main" */
     className?: string
 }
 
-// Spinning arc whose tail fades out: "Fade Arc" style (Loading UI), redone without a library.
-// SVG has no gradient that follows a circle, so the circle is drawn in 2 halves,
-// each with its own straight gradient:
-// - right half (top → bottom): the tail, from invisible to half visible
-// - left half (bottom → top): from half visible to solid, the "head" at the top
-// animate-spin turns it clockwise: the solid head goes first, the tail fades out behind it.
-// currentColor: the Spinner takes the color of the text around it (e.g. the text of a button).
-// Decorative (aria-hidden): the text next to it says what is happening ("Connexion").
+/**
+ * Spinning arc whose tail fades out: "Fade Arc" style (Loading UI), redone without a library.
+ * SVG has no gradient that follows a circle, so the circle is drawn in 2 halves,
+ * each with its own straight gradient:
+ * - right half (top → bottom): the tail, from invisible to half visible
+ * - left half (bottom → top): from half visible to solid, the "head" at the top
+ * animate-spin turns it clockwise: the solid head goes first, the tail fades out behind it.
+ * currentColor: the Spinner takes the color of the text around it (e.g. the text of a button).
+ * Decorative (aria-hidden): the text next to it says what is happening ("Connexion").
+ */
 export default function Spinner({ size = 16, className = "" }: SpinnerProps) {
     // The 2 gradients need an id that is unique in the page (several Spinners must not share them).
     // useId gives a unique value, e.g. "_r_1_": only its letters and digits are kept for the SVG id

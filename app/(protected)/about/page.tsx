@@ -10,13 +10,14 @@ export const metadata: Metadata = {
     title: "À propos"
 }
 
-// The 3 points of "Notre mission est simple :" (texts of the mockup)
+/** The 3 points of "Notre mission est simple :" (texts of the mockup) */
 const MISSIONS = [
     "Offrir une plateforme fiable et simple d’utilisation",
     "Proposer des hébergements variés et de qualité",
     "Favoriser des échanges humains et chaleureux entre hôtes et voyageurs",
 ]
 
+/** Page /about ("À propos", public): banner, mission of Kasa and its 3 points (mockup). */
 export default function About(){
     return(
         // Same frame as the homepage: 1115 px of content (max-w-[1147px] = 1115 + 2 × 16 px of px-4),

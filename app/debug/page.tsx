@@ -9,7 +9,7 @@ import CardProperty from "@/app/components/CardProperty/CardProperty"
 import { FavoritesProvider } from "@/app/context/FavoritesContext"
 import type { Property } from "@/app/lib/types"
 
-// Property to try CardProperty: the "Appartement cosy" of the data, at 100 € like the mockup
+/** Property to try CardProperty: the "Appartement cosy" of the data, at 100 € like the mockup */
 const SAMPLE_PROPERTY: Property = {
     id: "c67ab8a7",
     slug: "appartement-cosy",
@@ -19,9 +19,11 @@ const SAMPLE_PROPERTY: Property = {
     cover: "https://s3-eu-west-1.amazonaws.com/course.oc-static.com/projects/front-end-kasa-project/accommodation-20-1.jpg",
 }
 
-// Sandbox page to try the components (not a page of the site).
-// "use client": the page keeps a state (the list of equipments) and passes functions
-// (onDelete) to the components. A Server Component can do neither.
+/**
+ * Sandbox page to try the components (not a page of the site).
+ * "use client": the page keeps a state (the list of equipments) and passes functions
+ * (onDelete) to the components. A Server Component can do neither.
+ */
 export default function Debug() {
     // List of equipments shown as tags; removing one updates the list, so React redraws it
     const [equipments, setEquipments] = useState(["Wi-Fi", "Cuisine équipée", "Parking"])

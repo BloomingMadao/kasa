@@ -9,7 +9,17 @@ import Button from "@/app/components/Button/Button"
 import Input from "@/app/components/Input/Input"
 import Spinner from "@/app/components/Spinner/Spinner"
 
-export default function AuthForm({ isLogin = false }: { isLogin?: boolean }) {
+type AuthFormProps = {
+    /** true: log in form (page /login). false (default): sign up form (page /signin) */
+    isLogin?: boolean
+}
+
+/**
+ * Log in / sign up form (mockups of /login and /signin): the fields, an Alert with the
+ * errors of the API, and the link to the other page. Sent to the Server Action loginAction
+ * or registerAction (useActionState): after an error, the fields keep what was typed.
+ */
+export default function AuthForm({ isLogin = false }: AuthFormProps) {
     // useActionState connects the form to the Server Action:
     // - state      : what the action returned (undefined at first, then the error if any)
     // - formAction : the function to pass to the form
