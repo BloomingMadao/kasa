@@ -5,9 +5,11 @@ Application de location de logements entre particuliers : connexion, liste et fi
 Ce dépôt est le front-end, réalisé avec Next.js (App Router) pour un projet OpenClassrooms. Il fonctionne de deux façons :
 
 - **avec le backend** [kasa-backend](https://github.com/BloomingMadao/kasa-backend) (API Express + SQLite) ;
-- **sans backend**, avec des données de démonstration en mémoire (mode « mock »), par exemple pour le site en ligne.
+- **sans backend**, avec des données de démonstration en mémoire (mode « mock »), pratique en local sans lancer le backend.
 
-> Site en ligne : _à venir (déploiement sur Vercel)_
+> Site en ligne : _à venir (Vercel)_
+>
+> API en ligne : [kasa-backend-jwrm.onrender.com](https://kasa-backend-jwrm.onrender.com/docs.html) (backend sur Render, avec la documentation de l'API)
 >
 > English version: see [English](#english).
 
@@ -24,7 +26,7 @@ Ce dépôt est le front-end, réalisé avec Next.js (App Router) pour un projet 
 - [Storybook](#storybook)
 - [Architecture](#architecture)
 - [Accessibilité et SEO](#accessibilité-et-seo)
-- [Déploiement (Vercel)](#déploiement-vercel)
+- [Déploiement (Vercel et Render)](#déploiement-vercel-et-render)
 - [English](#english)
 
 ## Fonctionnalités
@@ -90,7 +92,7 @@ copy .env.local.example .env.local
 | --- | --- | --- |
 | `USE_MOCK` | backend | `true` : données de démonstration en mémoire, aucun backend nécessaire. Autre valeur : le backend à l'adresse `URL_API` |
 | `URL_API` | `http://localhost:8000` | Adresse du backend (seulement si `USE_MOCK` ne vaut pas `true`) |
-| `MOCK_DELAY_MS` | `2000` | Délai de chaque réponse du mock, en millisecondes, pour voir les chargements. Mettez `0` sur le site en ligne et avant une mesure Lighthouse |
+| `MOCK_DELAY_MS` | `2000` | Délai de chaque réponse du mock, en millisecondes, pour voir les chargements. Mettez `0` avant une mesure Lighthouse |
 | `SITE_URL` | adresse Vercel, sinon `http://localhost:3000` | Adresse du site, sans « / » final : liens de `sitemap.xml` et de `robots.txt` |
 
 ## Lancer le projet
@@ -233,31 +235,50 @@ Choix principaux :
 - **Accessibilité** : HTML sémantique (`header`, `nav`, `main`, `footer`), un label pour chaque champ, messages d'erreur lus par les lecteurs d'écran (`role="alert"`), navigation au clavier, contrastes vérifiés et textes de 11 px au minimum. Vérifié avec axe (aucune erreur), WAVE et Lighthouse (score Accessibilité de 100 sur les pages mesurées), et dans Storybook pour chaque composant.
 - **SEO** : titre et description sur chaque page (et pour chaque logement), `lang="fr"`, `sitemap.xml` et `robots.txt`, données structurées schema.org en JSON-LD (l'organisation Kasa sur `/about`, chaque logement et son prix sur sa fiche).
 
-## Déploiement (Vercel)
+## Déploiement (Vercel et Render)
 
-Le site en ligne tourne en mode mock : le backend n'est pas déployé.
+Le front est déployé sur Vercel et le backend sur Render, avec leurs offres gratuites.
 
-Variables d'environnement à définir dans Vercel :
+### Backend (Render)
+
+Service web créé à partir du dépôt [kasa-backend](https://github.com/BloomingMadao/kasa-backend), sans modifier son code :
+
+| Réglage | Valeur |
+| --- | --- |
+| Branche | `main` |
+| Build Command | `npm ci --build-from-source=sqlite3` |
+| Start Command | `npm start` |
+| Variable d'environnement | `JWT_SECRET` : une valeur longue et aléatoire |
+
+- `--build-from-source=sqlite3` : Render compile `sqlite3` sur sa propre machine. Le binaire précompilé de `sqlite3` 6 demande une version de la bibliothèque C (`GLIBC_2.38`) que Render n'a pas : sans cette option, le serveur s'arrête dès le démarrage.
+- Render fournit `PORT` et met `NODE_ENV=production`.
+- Sans `JWT_SECRET`, le backend signe les tokens avec une valeur par défaut connue de tous : n'importe qui pourrait en fabriquer un.
+
+### Front (Vercel)
+
+Variables d'environnement à définir dans Vercel, avant le premier build :
 
 ```
-USE_MOCK=true
-MOCK_DELAY_MS=0
-ENABLE_EXPERIMENTAL_COREPACK=1
+USE_MOCK=false
+URL_API=https://kasa-backend-jwrm.onrender.com
 ```
 
-`ENABLE_EXPERIMENTAL_COREPACK=1` : Vercel installe alors la version de pnpm du champ `packageManager` de `package.json` (pnpm 12), au lieu de la choisir d'après la version du `pnpm-lock.yaml`.
+- `URL_API` doit exister au moment du build : `next.config.ts` la lit pour autoriser `next/image` à afficher les photos envoyées au backend.
+- Région des fonctions (Settings → Functions) : la même que celle du backend sur Render, pour que les appels à l'API restent rapides.
+- `SITE_URL` est facultatif : sans lui, l'adresse de production de Vercel est utilisée.
+- Aucun réglage pour pnpm : Vercel lance pnpm 10 (d'après la version du `pnpm-lock.yaml`), qui passe tout seul à la version du champ `packageManager` (pnpm 12).
 
-`SITE_URL` est facultatif : sans lui, l'adresse de production de Vercel est utilisée.
+### Limites de l'offre gratuite de Render
 
-Limites du mode mock en ligne :
-
-- les données modifiées (inscription, nouveau logement) restent dans la mémoire du serveur : elles disparaissent quand Vercel le relance, et peuvent ne pas être visibles si une autre instance répond ;
-- les photos envoyées sont gardées en mémoire, 50 Mo au maximum (les plus anciennes sont oubliées en premier) ;
-- les favoris et les messages sont enregistrés dans le navigateur : ils ne suivent pas le compte sur un autre appareil.
+- Le backend s'endort après 15 minutes sans requête et met environ une minute à se réveiller : pendant ce temps, la première page attend.
+- Son disque n'est pas conservé : à chaque mise en veille ou redéploiement, la base revient aux 20 logements de départ. Les comptes, les logements ajoutés et les photos envoyées disparaissent.
+- Les favoris et les messages sont enregistrés dans le navigateur : ils ne dépendent pas du backend.
 
 ## English
 
 Kasa is a holiday rental web app: log in, browse the properties and their details, save favorites, message the hosts and add a property. This repository is the front-end, built with Next.js (App Router) for an OpenClassrooms project. It runs either with the [kasa-backend](https://github.com/BloomingMadao/kasa-backend) API (Express + SQLite), or without any backend, using demo data kept in memory ("mock" mode).
+
+Online: the site _(coming soon, Vercel)_ and the [API](https://kasa-backend-jwrm.onrender.com/docs.html) (backend on Render, with the API documentation).
 
 ### Features
 
@@ -301,7 +322,7 @@ Create a `.env` file there with `PORT=8000` and `JWT_SECRET=<your secret>`, then
 | --- | --- | --- |
 | `USE_MOCK` | backend | `true`: demo data in memory, no backend needed |
 | `URL_API` | `http://localhost:8000` | Address of the backend |
-| `MOCK_DELAY_MS` | `2000` | Delay of each mock response, in milliseconds (`0` on the deployed site) |
+| `MOCK_DELAY_MS` | `2000` | Delay of each mock response, in milliseconds (`0` before a Lighthouse audit) |
 | `SITE_URL` | Vercel address, else `http://localhost:3000` | Address used by `sitemap.xml` and `robots.txt` |
 
 ### Scripts
@@ -319,4 +340,8 @@ Create a `.env` file there with `PORT=8000` and `JWT_SECRET=<your secret>`, then
 
 ### Deployment
 
-The online site (Vercel) runs in mock mode, with `USE_MOCK=true`, `MOCK_DELAY_MS=0` and `ENABLE_EXPERIMENTAL_COREPACK=1` (Vercel then installs the pnpm version of `packageManager`). Data changes stay in the server's memory: they are lost when Vercel restarts it, and another instance may not see them. Uploaded pictures are kept in memory too (50 MB at most). Favorites and messages stay in the browser.
+The front-end is deployed on Vercel, and the [kasa-backend](https://github.com/BloomingMadao/kasa-backend) API on Render, both on free plans, without changing the backend's code.
+
+- **Render** (backend): build command `npm ci --build-from-source=sqlite3` (Render compiles `sqlite3` itself: the prebuilt binary of `sqlite3` 6 needs `GLIBC_2.38`, which Render doesn't have), start command `npm start`, and a long random `JWT_SECRET`.
+- **Vercel** (front-end): `USE_MOCK=false` and `URL_API=https://kasa-backend-jwrm.onrender.com`, set before the first build (`next.config.ts` reads `URL_API` to allow the backend's pictures). The functions run in the same region as the backend.
+- **Free plan limits**: the backend sleeps after 15 minutes without requests and takes about a minute to wake up. Its disk isn't kept: on each sleep or redeploy, the database goes back to the 20 starting properties (accounts, new properties and uploaded pictures are lost). Favorites and messages stay in the browser.
