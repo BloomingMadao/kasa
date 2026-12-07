@@ -90,7 +90,7 @@ copy .env.local.example .env.local
 | --- | --- | --- |
 | `USE_MOCK` | backend | `true` : données de démonstration en mémoire, aucun backend nécessaire. Autre valeur : le backend à l'adresse `URL_API` |
 | `URL_API` | `http://localhost:8000` | Adresse du backend (seulement si `USE_MOCK` ne vaut pas `true`) |
-| `MOCK_DELAY_MS` | `1000` | Délai de chaque réponse du mock, en millisecondes, pour voir les chargements. Mettez `0` sur le site en ligne et avant une mesure Lighthouse |
+| `MOCK_DELAY_MS` | `2000` | Délai de chaque réponse du mock, en millisecondes, pour voir les chargements. Mettez `0` sur le site en ligne et avant une mesure Lighthouse |
 | `SITE_URL` | adresse Vercel, sinon `http://localhost:3000` | Adresse du site, sans « / » final : liens de `sitemap.xml` et de `robots.txt` |
 
 ## Lancer le projet
@@ -296,7 +296,7 @@ Create a `.env` file there with `PORT=8000` and `JWT_SECRET=<your secret>`, then
 | --- | --- | --- |
 | `USE_MOCK` | backend | `true`: demo data in memory, no backend needed |
 | `URL_API` | `http://localhost:8000` | Address of the backend |
-| `MOCK_DELAY_MS` | `1000` | Delay of each mock response, in milliseconds (`0` on the deployed site) |
+| `MOCK_DELAY_MS` | `2000` | Delay of each mock response, in milliseconds (`0` on the deployed site) |
 | `SITE_URL` | Vercel address, else `http://localhost:3000` | Address used by `sitemap.xml` and `robots.txt` |
 
 ### Scripts
