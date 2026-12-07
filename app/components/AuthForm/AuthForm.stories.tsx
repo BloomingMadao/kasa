@@ -1,5 +1,5 @@
 import preview from "@/.storybook/preview"
-import { loginAction } from "@/app/lib/actions"
+import { loginAction, registerAction } from "@/app/lib/actions"
 import { expect, mocked, userEvent, within } from "storybook/test"
 import AuthForm from "./AuthForm"
 
@@ -27,6 +27,33 @@ export const Login = meta.story({
 export const SignUp = meta.story({
     name: "Inscription",
     args: { isLogin: false },
+})
+
+/**
+ * Sign up with an invalid email: the browser doesn't block the form (noValidate),
+ * the error of registerAction is in the Alert
+ */
+export const SignUpInvalidEmail = meta.story({
+    name: "Inscription : email invalide",
+    args: { isLogin: false },
+    beforeEach: () => {
+        mocked(registerAction).mockResolvedValue({
+            message: "Données d'inscription invalides",
+            errors: ["L'email n'est pas valide"],
+            values: { lastname: "Dupont", firstname: "Léa", email: "lea", terms: "on" },
+        })
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement)
+        await userEvent.type(canvas.getByLabelText("Nom"), "Dupont")
+        await userEvent.type(canvas.getByLabelText("Prénom"), "Léa")
+        await userEvent.type(canvas.getByLabelText("Adresse email"), "lea")
+        await userEvent.type(canvas.getByLabelText("Mot de passe"), "123456")
+        await userEvent.click(canvas.getByRole("checkbox", { name: /conditions générales d’utilisation/ }))
+        await userEvent.click(canvas.getByRole("button", { name: "S’inscrire" }))
+        const alert = await canvas.findByRole("alert")
+        await expect(alert).toHaveTextContent("L'email n'est pas valide")
+    },
 })
 
 /** Wrong password: the message of the API in an Alert, the email kept */

@@ -12,11 +12,12 @@ import {
 } from "@/app/lib/messages"
 
 /**
- * Text saved → conversations. Nothing saved yet: the demo conversations.
+ * Text saved → conversations. Nothing saved yet: the demo conversations in mock mode,
+ * none with the real backend (a new account starts with an empty messaging).
  * An empty list if the text isn't valid (e.g. edited by hand in the DevTools)
  */
-function parseConversations(raw: string | null): Conversation[] {
-    if (raw === null) return demoConversations()
+function parseConversations(raw: string | null, demo: boolean): Conversation[] {
+    if (raw === null) return demo ? demoConversations() : []
     try {
         const value: unknown = JSON.parse(raw)
         return Array.isArray(value) ? (value as Conversation[]) : []
@@ -34,14 +35,16 @@ function parseConversations(raw: string | null): Conversation[] {
  * - markAsRead(id): the conversation is no longer "unread"
  *
  * @param userId - id of the logged-in user (null: nothing is saved)
+ * @param demo - true in mock mode: an account with nothing saved yet gets the demo conversations.
+ *   false with the real backend: it starts with none
  * @returns conversations, ready, sendMessage and markAsRead
  */
-export function useConversations(userId: number | null) {
+export function useConversations(userId: number | null, demo: boolean) {
     const [raw, setRaw] = useStoredValue(userId === null ? "kasa-messages" : `kasa-messages-${userId}`)
 
     const conversations = useMemo(
-        () => (raw === undefined ? [] : sortConversations(parseConversations(raw))),
-        [raw]
+        () => (raw === undefined ? [] : sortConversations(parseConversations(raw, demo))),
+        [raw, demo]
     )
 
     const save = useCallback((next: Conversation[]) => setRaw(JSON.stringify(next)), [setRaw])

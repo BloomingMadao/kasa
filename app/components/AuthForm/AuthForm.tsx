@@ -37,9 +37,18 @@ export default function AuthForm({ isLogin = false }: AuthFormProps) {
     // from the closed one, so it shows up again.
     const [closedState, setClosedState] = useState<AuthFormState>(undefined)
 
+    // Sign-up: noValidate, the browser doesn't stop the form with its own bubbles (invalid email,
+    // empty field, box unchecked): registerAction checks every field, and its errors are listed
+    // in the Alert, in French, like the other errors. "required" stays: screen readers still
+    // announce the fields as mandatory.
+    // Log in: the browser checks the 2 fields (required, email) before sending.
     return (
         // Mobile mockups (max-lg: under 1024 px): 22 px between the fields
-        <Form action={formAction} className="flex w-full max-w-[360px] flex-col items-center gap-5 max-lg:gap-[22px]">
+        <Form
+            action={formAction}
+            noValidate={!isLogin}
+            className="flex w-full max-w-[360px] flex-col items-center gap-5 max-lg:gap-[22px]"
+        >
             {/* Error message returned by the API or by the Server Action,
                 until the user closes it with the cross */}
             {state && state !== closedState && (
@@ -87,8 +96,8 @@ export default function AuthForm({ isLogin = false }: AuthFormProps) {
                 required
             />
 
-            {/* Sign-up: the terms of use must be accepted (required: the browser blocks the form
-                while the box is unchecked; registerAction checks it again on the server).
+            {/* Sign-up: the terms of use must be accepted (registerAction checks it: error in the
+                Alert while the box is unchecked).
                 defaultChecked: the box stays checked when the server sends back an error.
                 self-start: on the left like in the mockup (the form centers its children).
                 <span>: the label is a flex row, so the text and its link must stay in ONE element,

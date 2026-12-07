@@ -2,7 +2,8 @@ import preview from "@/.storybook/preview"
 import Messaging from "./Messaging"
 
 // Messaging page: list of the conversations + the open conversation.
-// The conversations are saved in localStorage ("kasa-messages-12"): at first, demo conversations.
+// The conversations are saved in localStorage ("kasa-messages-12"). At first: the demo conversations
+// in mock mode (demo: true), none with the real backend (demo: false).
 const KEY = "kasa-messages-12"
 const ME = { id: 12, name: "Léa Propriétaire", picture: null }
 const NEW_HOST = { id: 13, name: "Sophie Durand", picture: null }
@@ -10,7 +11,7 @@ const NEW_HOST = { id: 13, name: "Sophie Durand", picture: null }
 const meta = preview.meta({
     title: "Messagerie/Messaging",
     component: Messaging,
-    args: { me: ME, selectedId: null, newContact: null, propertyId: null },
+    args: { me: ME, selectedId: null, newContact: null, propertyId: null, demo: true },
     parameters: { layout: "fullscreen" },
     globals: { viewport: { value: "kasaDesktop" } },
     decorators: [
@@ -40,6 +41,18 @@ export const ContactHost = meta.story({
 export const SendMessage = meta.story({
     name: "Envoyer un message",
     args: { newContact: NEW_HOST, propertyId: "de7a0001", selectedId: "host-13" },
+})
+
+/** Real backend, new account: no conversation, the text explains how to write to a host */
+export const NewAccount = meta.story({
+    name: "Nouveau compte (backend)",
+    args: { demo: false },
+})
+
+/** Real backend, new account, "Contacter l'hôte": the host alone in the list */
+export const NewAccountContactHost = meta.story({
+    name: "Nouveau compte : Contacter l'hôte",
+    args: { demo: false, newContact: NEW_HOST, propertyId: "de7a0001" },
 })
 
 /** Mobile: the list alone */

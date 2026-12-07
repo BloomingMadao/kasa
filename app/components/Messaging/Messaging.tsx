@@ -31,6 +31,11 @@ type MessagingProps = {
      * conversation (saved only with its 1st message) would disappear from the list
      */
     propertyId: string | null
+    /**
+     * true in mock mode (USE_MOCK=true): an account with nothing saved yet starts with the
+     * demo conversations. false with the real backend: it starts with none
+     */
+    demo: boolean
 }
 
 /**
@@ -39,10 +44,12 @@ type MessagingProps = {
  *   Without ?c=, the most recent conversation is open. Except after "Contacter l’hôte"
  *   (?property= without ?c=): none, "Veuillez sélectionner une conversation" (not in the mockup).
  * - Mobile: the list alone, or the conversation alone when one is asked (?c=).
+ * - No conversation yet (new account, real backend): a text explains how to write to a host
+ *   (not in the mockup).
  * "use client": the conversations are in localStorage (useConversations).
  */
-export default function Messaging({ me, selectedId, newContact, propertyId }: MessagingProps) {
-    const { conversations, ready, sendMessage, markAsRead } = useConversations(me.id)
+export default function Messaging({ me, selectedId, newContact, propertyId, demo }: MessagingProps) {
+    const { conversations, ready, sendMessage, markAsRead } = useConversations(me.id, demo)
 
     // First contact with the host of ?property=: an empty conversation at the top of the list,
     // saved with its 1st message (none if there is already a conversation with this host)
@@ -107,9 +114,13 @@ export default function Messaging({ me, selectedId, newContact, propertyId }: Me
                 </h1>
 
                 {/* Mobile: the whole width. Desktop: 8 px from the edges, scrolls if the list is long */}
+                {/* No conversation: how to start one (not in the mockup) */}
                 {ready &&
                     (listed.length === 0 ? (
-                        <p className="px-2.5 pt-5 text-grey-dark lg:px-5">Aucune conversation pour le moment.</p>
+                        <div className="flex flex-col gap-2 px-2.5 pt-5 text-grey-dark lg:px-5">
+                            <p>Aucune conversation pour le moment.</p>
+                            <p>{"Pour écrire à un hôte, ouvrez la page d’un logement et cliquez sur «\u00a0Contacter l’hôte\u00a0»."}</p>
+                        </div>
                     ) : (
                         <ul aria-label="Conversations" className="mt-[19px] flex flex-col gap-[7px] lg:mt-4 lg:overflow-y-auto lg:px-2 lg:pb-4">
                             {listed.map((conversation) => {
@@ -153,11 +164,12 @@ export default function Messaging({ me, selectedId, newContact, propertyId }: Me
                 </div>
 
                 {/* No conversation open (desktop, after "Contacter l’hôte"): the user chooses one.
-                    Same orange-light background as the messages, text centered (not in the mockup) */}
-                {ready && !active && listed.length > 0 && (
-                    <p className="flex flex-1 items-center justify-center bg-orange-light px-4 text-center text-grey-dark">
-                        Veuillez sélectionner une conversation
-                    </p>
+                    Same orange-light background as the messages, text centered (not in the mockup).
+                    No conversation at all: the background alone (the text is in the list) */}
+                {ready && !active && (
+                    <div className="flex flex-1 items-center justify-center bg-orange-light px-4 text-center text-grey-dark">
+                        {listed.length > 0 && <p>Veuillez sélectionner une conversation</p>}
+                    </div>
                 )}
 
                 {ready && active && (
