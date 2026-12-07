@@ -49,6 +49,11 @@ const nextConfig: NextConfig = {
     // (see isLocalBackend). A backend online (https://…) doesn't need it.
     dangerouslyAllowLocalIP: process.env.NODE_ENV === "development" || isLocalBackend(),
   },
+  // Metadata always in <head> (not streamed at the end of <body>): Lighthouse (DevTools)
+  // looks for the meta description there. Without it, the page of a property
+  // (generateMetadata) gets SEO 92.
+  htmlLimitedBots: /.*/,
+  
   turbopack: {
     rules: {
       "*.css": {
