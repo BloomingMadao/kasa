@@ -35,7 +35,7 @@ export const MOCK_PASSWORD = "secret123";
  *  2000 by default, to test your "loading" states. MOCK_DELAY_MS in .env.local (or in the
  *  settings of Vercel) changes it: 0 for instant responses, e.g. on the deployed site and
  *  to measure it with Lighthouse (each page waits this delay for each mock call). */
-export const MOCK_DELAY_MS = Number(process.env.MOCK_DELAY_MS ?? 1000);
+export const MOCK_DELAY_MS = Number(process.env.MOCK_DELAY_MS ?? 2000);
 
 /** Images of the seed: hosted by OpenClassrooms (allowed in next.config.ts for next/image) */
 const s3 = (file: string) =>
