@@ -15,6 +15,20 @@ function backendImagePattern() {
   ];
 }
 
+/**
+ * true when the site uses the real backend and this backend runs on the same computer
+ * (URL_API = http://localhost:8000, 127.0.0.1 or [::1]).
+ * Next.js refuses to optimize an image served from a local address (protection against SSRF):
+ * without this, `pnpm build` + `pnpm start` with the local backend shows the uploaded photos
+ * as broken images (400 "url parameter is not allowed").
+ */
+function isLocalBackend() {
+  if (process.env.USE_MOCK?.trim() === "true") return false;
+  const apiUrl = process.env.URL_API?.trim();
+  if (!apiUrl) return false;
+  return ["localhost", "127.0.0.1", "[::1]"].includes(new URL(apiUrl).hostname);
+}
+
 const nextConfig: NextConfig = {
   /* config options here */
   images: {
@@ -31,8 +45,9 @@ const nextConfig: NextConfig = {
       ...backendImagePattern(),
     ],
     // Next 16 refuses by default to optimize an image served from a local address
-    // (localhost). Allowed in development only, for the local backend.
-    dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
+    // (localhost). Allowed in development, and in production only for a local backend
+    // (see isLocalBackend). A backend online (https://…) doesn't need it.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === "development" || isLocalBackend(),
   },
   turbopack: {
     rules: {
