@@ -1,13 +1,46 @@
 import type { Metadata } from "next"
+import Messaging from "@/app/components/Messaging/Messaging"
+import { getCurrentUser, getProperty } from "@/app/lib/api"
+import type { Contact } from "@/app/lib/messages"
 
 export const metadata: Metadata = {
     title: "Messagerie"
 }
 
-export default function Messaging(){
-    return(
-        <div>
-            <h1>La page de messagerie</h1>
-        </div>
+/**
+ * Messaging page.
+ * URL parameters (searchParams):
+ * - ?c=host-3: the conversation to open
+ * - ?property=c67ab8a7: the host of this property is added to the list (buttons of the property
+ *   page: "Contacter l’hôte" → ?property= alone, no conversation open;
+ *   "Envoyer un message" → ?property=…&c=host-…, the conversation with the host open)
+ */
+export default async function MessagingPage({ searchParams }: PageProps<"/messaging">) {
+    const { c, property } = await searchParams
+    const user = await getCurrentUser()
+
+    // Host of the property (name and photo), for a conversation that doesn't exist yet
+    let newContact: Contact | null = null
+    let propertyId: string | null = null
+    if (typeof property === "string") {
+        const response = await getProperty(property)
+        const host = response.success ? response.data.host : undefined
+        if (host?.id !== undefined) {
+            newContact = { id: host.id, name: host.name ?? "Hôte", picture: host.picture ?? null }
+            propertyId = property
+        }
+    }
+
+    return (
+        // Mobile: the block takes the whole width, down to the footer.
+        // Desktop: the block centered, 40 px under the header and above the footer
+        <main className="flex flex-1 flex-col lg:px-4 lg:py-10">
+            <Messaging
+                me={{ id: user?.id ?? null, name: user?.name ?? "Vous", picture: user?.picture ?? null }}
+                selectedId={typeof c === "string" ? c : null}
+                newContact={newContact}
+                propertyId={propertyId}
+            />
+        </main>
     )
 }

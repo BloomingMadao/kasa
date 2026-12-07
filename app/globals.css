@@ -1,15 +1,8 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Inter (loaded by next/font in layout.tsx) becomes the default font */
+  --font-sans: var(--font-inter),Helvetica, sans-serif;
 }
 
 @theme {
@@ -19,17 +12,298 @@
   --color-grey-light: #F5F5F5;
   --color-grey-dark: #565656;
   --color-black: #0D0D0D;
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #ededed;
-    --foreground: #0a0a0a;
+  /* Loader (bobbing dots): "animate-bob" class. One round trip per second, smooth start and stop
+     (ease-in-out), endless. translateY(-100%): the dot goes up by its own height (12 px) */
+  --animate-bob: bob 1s ease-in-out infinite;
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-100%);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .InputMenu,
+  .InputMenu-secondary {
+    @apply cursor-pointer text-[14px] transition-colors font-[500];
+  }
+
+  .InputMenu {
+    @apply text-black;
+  }
+
+  .InputMenu-secondary {
+    @apply text-red-main;
+  }
+
+  /* Mobile menu row (MobileNav): Inter 24 px regular, the whole 90 px row is clickable
+     (89.5 px + the 0.5 px line of the <li>).
+     w-full: a <button> row ("Se déconnecter") takes the whole width too, like the links */
+  .InputMenu-mobile {
+    @apply flex h-[89.5px] w-full cursor-pointer items-center text-[24px] font-normal text-black transition-colors;
+  }
+
+  /* "Se déconnecter" (variants "logout" and "mobile-logout"), not in the mockup:
+     grey-dark, to set it apart from the links to the pages (it ends the session).
+     After .InputMenu and .InputMenu-mobile: same specificity, so this color wins over their black.
+     Hover / keyboard focus: red and bold like the other links (rule below, more specific) */
+  .InputMenu-logout {
+    @apply text-grey-dark;
+  }
+
+  /* Hover, keyboard focus and current page ([aria-current="page"], set by InputMenu) */
+  .InputMenu:hover,
+  .InputMenu:focus-visible,
+  .InputMenu[aria-current="page"],
+  .InputMenu-secondary:hover,
+  .InputMenu-secondary:focus-visible,
+  .InputMenu-secondary[aria-current="page"],
+  .InputMenu-mobile:hover,
+  .InputMenu-mobile:focus-visible,
+  .InputMenu-mobile[aria-current="page"] {
+    @apply text-red-main font-[700];
+  }
+
+  /* Icons (Icon component, SVGR): painted with the color of the text (currentColor),
+     instead of the colors written in the Figma files */
+  .icon > path,
+  .icon > use {
+    fill: currentColor;
+    stroke: currentColor;
+  }
+
+  /* Filled shapes: no extra line at rest. (The line of the outline icons, e.g. fav,
+     is on their masked path [mask] and keeps the width of the Figma file.) */
+  .icon > path:not([mask]),
+  .icon > use {
+    stroke-width: 0;
+    transition: stroke-width 150ms;
+  }
+
+  /* "Bold" icon like the menu text, on hover / keyboard focus / current page
+     (also the cross of an Alert: .alert-close) */
+  /* Filled icons (e.g. close): a 0.5 px line around their shapes */
+  :is(.InputMenu, .InputMenu-secondary, .alert-close):is(:hover, :focus-visible, [aria-current="page"]) .icon > path:not([mask]) {
+    stroke-width: 0.5px;
+  }
+
+  /* Outline icons (e.g. fav): their Figma line already goes 0.3 px past the shape,
+     so the extra line must be wider to show: 1.1 px = the 0.6 px Figma line + 0.5 px */
+  :is(.InputMenu, .InputMenu-secondary, .alert-close):is(:hover, :focus-visible, [aria-current="page"]) .icon > use {
+    stroke-width: 1.1px;
+  }
+
+  .button {
+    @apply inline-flex w-fit items-center justify-center gap-2.5 whitespace-nowrap rounded-[10px] bg-red-main px-8 py-2 text-[14px] font-[500] leading-5 text-white cursor-pointer transition-colors;
+  }
+
+  .button:hover{
+    @apply bg-orange-dark;
+  }
+
+  /* 16 px box of the icon (the icon is centered in it, like its frame in Figma) */
+  .button-icon {
+    @apply flex size-4 shrink-0 items-center justify-center;
+  }
+
+  /* Type "avec_icone": 16 px left and right, the text right after the icon box (mockup: 80 × 36) */
+  .button-with-icon {
+    @apply gap-0 px-4;
+  }
+
+  /* Type "icone_seule": 32 px square, 5 px corners, icon centered */
+  .button-icon-only {
+    @apply size-8 rounded-[5px] p-0;
+  }
+
+  /* State "Disabled": grey-light background, grey-dark text, black icon (mockup).
+     After .button:hover, so it wins: no hover color on a disabled button */
+  .button:disabled {
+    @apply cursor-not-allowed bg-grey-light text-grey-dark;
+  }
+
+  .button:disabled .icon {
+    @apply text-black;
+  }
+
+  /* Variant "secondary": the look of the "Disabled" state (grey-light background, grey-dark text,
+     black icon), but the button stays clickable. E.g. "Retour aux annonces" (property mockup).
+     After .button:hover, so it wins: no orange-dark background.
+     Hover (not in the mockup): black text */
+  .button-secondary {
+    @apply bg-grey-light text-grey-dark;
+  }
+
+  .button-secondary:hover {
+    @apply bg-grey-light text-black;
+  }
+
+  .button-secondary .icon {
+    @apply text-black;
+  }
+
+  /* Tag: grey-light label, grey-dark text (Inter 12 px), 5 px corners, 33 px high
+     (8 px + 17 px line + 8 px), 16 px left and right */
+  .tag {
+    @apply inline-flex w-fit items-center gap-4 whitespace-nowrap rounded-[5px] bg-grey-light px-4 py-2 text-[12px] leading-[17px] font-normal text-grey-dark;
+  }
+
+  /* "×" of the tag: black 9 px icon in a 16 px box, 16 px after the text.
+     size-6 + -m-1: the clickable area is 24 px, but it takes only 16 px in the tag */
+  .tag-delete {
+    @apply -m-1 flex size-6 shrink-0 cursor-pointer items-center justify-center text-black;
+  }
+
+  /* FavoriteButton: 32 px square, 5 px corners (same size as .button-icon-only), heart centered.
+     Not a favorite (mockup "Property 1"): grey-light background.
+     No hover color: not in the mockup (and the outline of fav-off.svg is grey-light,
+     the color of this background: on another background, it would show) */
+  .favorite {
+    @apply flex size-8 cursor-pointer items-center justify-center rounded-[5px] bg-grey-light;
+  }
+
+  /* Favorite (aria-pressed="true", mockup "Property 11"): red-main background */
+  .favorite[aria-pressed="true"] {
+    @apply bg-red-main;
+  }
+
+  /* Alert (inspired by Abricot): message of a form or a page.
+     No mockup yet: white background, 1 px line and text in the color of the variant,
+     10 px corners like .button. Text on the left, optional cross on the right (top aligned) */
+  .alert {
+    @apply flex w-full items-start gap-3 rounded-[10px] border bg-white px-4 py-2 text-[14px] leading-5;
+  }
+
+  /* Variant "error" (default): red-main */
+  .alert-error {
+    @apply border-red-main text-red-main;
+  }
+
+  /* Variant "info": grey-dark, for a message that is not an error */
+  .alert-info {
+    @apply border-grey-dark text-grey-dark;
+  }
+
+  /* Main message: bold (600, like Abricot) */
+  .alert-message {
+    @apply font-semibold;
+  }
+
+  /* Details under the message: list with bullets */
+  .alert-errors {
+    @apply mt-1 list-disc pl-5;
+  }
+
+  /* Cross: the 9 px close icon, in the color of the text (red for an error).
+     size-6: 24 px clickable area (easier to hit, on a phone too).
+     -my-0.5: the 24 px box is centered on the first line of text (20 px high).
+     -mr-1.5: the icon closer to the right edge, like the 16 px padding on the left */
+  .alert-close {
+    @apply -my-0.5 -mr-1.5 flex size-6 shrink-0 cursor-pointer items-center justify-center;
+  }
+
+  /* CheckBox: the native checkbox, redrawn like the mockup.
+     appearance-none removes the browser's own drawing, but the input stays a real checkbox.
+     Mockup: 12 px square, 1 px grey-dark line, 2 px corners, empty inside.
+     forced-colors: in Windows high contrast mode the browser draws its own checkbox again
+     (that mode removes background colors, so "checked" would no longer show) */
+  .checkbox {
+    @apply size-3 shrink-0 cursor-pointer appearance-none rounded-[2px] border border-grey-dark bg-transparent forced-colors:appearance-auto;
+  }
+
+  /* Checked: filled black square, no tick mark (like the mockup).
+     #454545 = color of its line in the mockup (not one of the @theme colors) */
+  .checkbox:checked {
+    @apply border-[#454545] bg-black;
+  }
+
+  /* CheckBox with a text: box + text in one <label>, so a click on the text toggles the box.
+     Mockup (Form): Inter 12 px regular, grey-dark, 10 px from the box */
+  .checkbox-label {
+    @apply inline-flex w-fit cursor-pointer items-center gap-2.5 text-[12px] font-normal text-grey-dark;
+  }
+
+  /* Input, Checkbox variant: 25 px high row, box 10 px from the left edge (mockup).
+     min-h: the row grows when its text takes 2 lines (e.g. the terms of use on a narrow phone).
+     The padding is inside the <label>, so it is clickable too */
+  .input-checkbox {
+    @apply min-h-[25px] pl-2.5;
+  }
+
+  /* Input: label above the field. The field takes the width of its container
+     (mockup: 230 px, 240 px for text_long; the page decides, e.g. className="max-w-[230px]") */
+  .input {
+    @apply flex w-full flex-col gap-1;
+  }
+
+  /* Label: Inter 14 px medium (500), black, 4 px above the field */
+  .input-label {
+    @apply w-fit text-[14px] leading-5 font-[500] text-black;
+  }
+
+  /* Field: 40 px high, white, 1 px grey-light line, 4 px corners.
+     Text 10 px from the outer edge, as in Figma (9 px padding + the 1 px line).
+     Text: Inter 12 px; the placeholder ("Aide contextuelle") is grey-dark */
+  .input-field {
+    @apply h-10 w-full min-w-0 rounded-[4px] border border-grey-light bg-white px-[9px] text-[12px] text-black placeholder:text-grey-dark;
+  }
+
+  /* Multi-line field (text_long): 120 px high, first line at the mockup's height (10 px padding).
+     resize-y: the user can make it taller (grip in the bottom right corner, like the mockup) */
+  .input-textarea {
+    @apply h-[120px] resize-y py-2.5 leading-[normal];
+  }
+
+  /* "+" button: 37 px red square, white icon (same hover as .button) */
+  .input-add {
+    @apply flex size-[37px] shrink-0 cursor-pointer items-center justify-center rounded-[5px] bg-red-main text-white transition-colors hover:bg-orange-dark;
+  }
+
+  /* "×" button: same 37 px area, no background, red icon */
+  .input-delete {
+    @apply flex size-[37px] shrink-0 cursor-pointer items-center justify-center text-red-main;
+  }
+}
+
+/* Page: orange-light background (mockup), black text by default.
+   In @layer base: a class on an element (e.g. bg-white) can still override it */
+@layer base {
+  body {
+    @apply bg-orange-light text-black text-[14px];
+  }
+
+  h1{
+    @apply text-red-main font-bold text-[32px];
+  }
+
+  /* Links: red */
+  a{
+    @apply text-red-main;
+  }
+
+  /* Highlighted part of a link, e.g. "Inscrivez-vous" in "Pas encore de compte ? Inscrivez-vous".
+     Here and not with a class (font-medium) on the <span>: a Tailwind class always wins over
+     @layer base, so the hover rule below could never make the <span> bold */
+  a span{
+    @apply font-medium;
+  }
+
+  /* Hover on a link: the whole text in bold, its <span> included.
+     (Links with their own class, like .InputMenu or .button, keep their own style:
+     @layer components wins over @layer base) */
+  a:hover,
+  a:hover span{
+    @apply font-bold;
+  }
+}
+
+/* No page scroll behind the open mobile menu (MobileNav) */
+html:has(.mobile-menu[open]) {
+  overflow: hidden;
 }

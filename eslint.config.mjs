@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Build of Storybook (pnpm build-storybook): generated code, not ours
+    "storybook-static/**",
   ]),
 ]);
 
