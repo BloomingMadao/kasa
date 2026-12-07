@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { ComponentProps } from "react"
-import { render, screen, within } from "@testing-library/react"
+import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { Conversation } from "@/app/lib/messages"
-import Messaging from "./Messaging"
+import Messaging, { SENT_ALERT_DURATION } from "./Messaging"
 
 // Unit tests of the messaging page (backlog: "Messagerie").
 // The conversations are saved in localStorage (one list per account): vitest.setup.ts
@@ -51,6 +51,7 @@ function saved(key = KEY): Conversation[] | null {
 }
 
 beforeEach(() => setScreen(true))
+afterEach(() => vi.useRealTimers())
 
 describe("Messaging (page Messagerie)", () => {
     it("premier passage : les 5 conversations de démo, la plus récente en haut et ouverte (ordinateur)", () => {
@@ -105,6 +106,32 @@ describe("Messaging (page Messagerie)", () => {
         expect(conversationLinks()[0]).toHaveTextContent("Bonjour Adrien")
         const adrien = saved()?.find((conversation) => conversation.id === "host-7")
         expect(adrien?.messages.at(-1)).toMatchObject({ fromMe: true, text: "Bonjour Adrien" })
+    })
+
+    it("après l'envoi : « Message envoyé » en vert (role status), fermé par sa croix", async () => {
+        const user = userEvent.setup()
+        renderMessaging({ selectedId: "host-7" })
+        expect(screen.queryByText("Message envoyé")).not.toBeInTheDocument()
+
+        await user.type(within(openConversation()).getByRole("textbox", { name: "Votre message" }), "Bonjour{Enter}")
+
+        const alert = within(openConversation()).getByRole("status")
+        expect(alert).toHaveTextContent("Message envoyé")
+        expect(alert).toHaveClass("alert-success")
+        await user.click(within(alert).getByRole("button", { name: "Fermer l'alerte" }))
+        expect(screen.queryByText("Message envoyé")).not.toBeInTheDocument()
+    })
+
+    it("« Message envoyé » disparaît tout seul après 5 secondes", async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true })
+        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+        renderMessaging({ selectedId: "host-7" })
+
+        await user.type(within(openConversation()).getByRole("textbox", { name: "Votre message" }), "Bonjour{Enter}")
+        expect(screen.getByText("Message envoyé")).toBeInTheDocument()
+
+        act(() => vi.advanceTimersByTime(SENT_ALERT_DURATION))
+        expect(screen.queryByText("Message envoyé")).not.toBeInTheDocument()
     })
 
     it("« Contacter l'hôte » : l'hôte ajouté en haut de la liste, aucune conversation ouverte", () => {

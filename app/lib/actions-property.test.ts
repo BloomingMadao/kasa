@@ -81,8 +81,8 @@ afterEach(() => {
 })
 
 describe("createPropertyAction (ajouter une propriété)", () => {
-    it("envoie le logement au backend puis ouvre sa page", async () => {
-        await expect(createPropertyAction(undefined, form())).rejects.toThrow("NEXT_REDIRECT /property/loft-lumineux")
+    it("envoie le logement au backend puis ouvre sa page (?added=1 : message de succès)", async () => {
+        await expect(createPropertyAction(undefined, form())).rejects.toThrow("NEXT_REDIRECT /property/loft-lumineux?added=1")
 
         expect(sentBody()).toEqual({
             title: "Loft lumineux",

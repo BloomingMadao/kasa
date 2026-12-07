@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import Alert from "@/app/components/Alert/Alert"
 import Button from "@/app/components/Button/Button"
 import Collapse from "@/app/components/Collapse/Collapse"
+import FlashAlert from "@/app/components/FlashAlert/FlashAlert"
 import HostCard from "@/app/components/HostCard/HostCard"
 import Icon from "@/app/components/Icon/Icon"
 import JsonLd from "@/app/components/JsonLd/JsonLd"
@@ -47,9 +48,11 @@ export async function generateMetadata({ params }: PageProps<"/property/[slug]">
  * Page of a property (/property/`<slug>`): gallery, title, location, tags, host card,
  * description and equipments, with its JSON-LD (Product) for search engines.
  * Unknown slug: notFound() (404 page).
+ * ?added=1: the property has just been added (createPropertyAction): green message.
  */
-export default async function PropertyDetailPage({ params }: PageProps<"/property/[slug]">) {
+export default async function PropertyDetailPage({ params, searchParams }: PageProps<"/property/[slug]">) {
     const { slug } = await params
+    const { added } = await searchParams
     const response = await getPropertyBySlug(slug)
 
     if (!response.success) {
@@ -89,6 +92,12 @@ export default async function PropertyDetailPage({ params }: PageProps<"/propert
                     Retour aux annonces
                 </Button>
             </div>
+
+            {/* Just added (?added=1): green message with a cross, not in the mockup.
+                FlashAlert removes ?added=1 from the address: a reload doesn't show it again */}
+            {added === "1" && (
+                <FlashAlert message="Votre logement a bien été ajouté" param="added" className="mt-2.5 lg:mt-[23px]" />
+            )}
 
             {/* Mobile: photos, details, host, one under the other, 10 px apart.
                 Desktop: 2 columns (616 px + 344 px, 10 px apart), 23 px under the line:

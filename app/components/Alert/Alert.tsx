@@ -7,9 +7,10 @@ type AlertProps = {
     errors?: string[]
     /**
      * "error" (default): red-main. "info": grey-dark, for a message that is not an error
-     * (e.g. "Votre session a expiré")
+     * (e.g. "Votre session a expiré"). "success": green-main, after an action that worked
+     * (e.g. "Message envoyé"; the green is not in the mockups)
      */
-    variant?: "error" | "info"
+    variant?: "error" | "info" | "success"
     /**
      * If onClose is given, a cross is shown to close the alert.
      * The parent decides: it stops showing the Alert when onClose is called (see AuthForm)
@@ -23,12 +24,13 @@ type AlertProps = {
 const VARIANT_CLASSES = {
     error: "alert-error",
     info: "alert-info",
+    success: "alert-success",
 }
 
 /**
  * Message of a form or a page (inspired by the Alert of Abricot).
  * role="alert" (error): screen readers read it at once, wherever the focus is.
- * role="status" (info): read too, but without cutting off what is being read.
+ * role="status" (info, success): read too, but without cutting off what is being read.
  * No "use client": it works in Server and Client Components.
  * (onClose is a function: only a Client Component can give it, e.g. AuthForm)
  */

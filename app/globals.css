@@ -12,6 +12,9 @@
   --color-grey-light: #F5F5F5;
   --color-grey-dark: #565656;
   --color-black: #0D0D0D;
+  /* Not in the mockups: green of the success messages (Alert "success").
+     Contrast 5.1:1 on white (WCAG AA: 4.5:1 at least for text) */
+  --color-green-main: #2E7D32;
 
   /* Loader (bobbing dots): "animate-bob" class. One round trip per second, smooth start and stop
      (ease-in-out), endless. translateY(-100%): the dot goes up by its own height (12 px) */
@@ -188,6 +191,11 @@
   /* Variant "info": grey-dark, for a message that is not an error */
   .alert-info {
     @apply border-grey-dark text-grey-dark;
+  }
+
+  /* Variant "success": green-main, after an action that worked (message sent, property added) */
+  .alert-success {
+    @apply border-green-main text-green-main;
   }
 
   /* Main message: bold (600, like Abricot) */

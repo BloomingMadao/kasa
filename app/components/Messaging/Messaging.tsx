@@ -1,5 +1,6 @@
 "use client"
-import { Fragment, useEffect, useMemo, useRef } from "react"
+import { Fragment, useEffect, useMemo, useRef, useState } from "react"
+import Alert from "@/app/components/Alert/Alert"
 import Button from "@/app/components/Button/Button"
 import ConversationItem from "@/app/components/ConversationItem/ConversationItem"
 import MessageForm from "@/app/components/MessageForm/MessageForm"
@@ -15,6 +16,9 @@ import {
     type Conversation,
 } from "@/app/lib/messages"
 import { useConversations } from "@/app/lib/useConversations"
+
+/** "Message envoyé" disappears after 5 s (or with its cross) */
+export const SENT_ALERT_DURATION = 5000
 
 type MessagingProps = {
     /** The logged-in user (author of the red messages) */
@@ -95,6 +99,15 @@ export default function Messaging({ me, selectedId, newContact, propertyId, demo
         const list = messagesRef.current
         if (list) list.scrollTop = list.scrollHeight
     }, [activeId, messageCount])
+
+    // Green "Message envoyé" after a sending (not in the mockup), under the messages of this
+    // conversation. key: each sending shows a new alert (announced again by screen readers)
+    const [sent, setSent] = useState<{ conversationId: string; key: number } | null>(null)
+    useEffect(() => {
+        if (!sent) return
+        const timer = setTimeout(() => setSent(null), SENT_ALERT_DURATION)
+        return () => clearTimeout(timer)
+    }, [sent])
 
     return (
         <div className="flex flex-1 bg-white lg:mx-auto lg:h-[814px] lg:w-full lg:max-w-[1059px] lg:flex-none lg:overflow-hidden lg:rounded-[10px] lg:shadow-[0px_4px_14px_3px_#0000000D]">
@@ -213,7 +226,24 @@ export default function Messaging({ me, selectedId, newContact, propertyId, demo
                             })}
                         </ol>
 
-                        <MessageForm onSend={(text) => sendMessage(active.contact, text)} />
+                        {/* Same orange-light background as the messages, same side margins */}
+                        {sent?.conversationId === active.id && (
+                            <div className="bg-orange-light px-2 pb-4 lg:px-[42px]">
+                                <Alert
+                                    key={sent.key}
+                                    variant="success"
+                                    message="Message envoyé"
+                                    onClose={() => setSent(null)}
+                                />
+                            </div>
+                        )}
+
+                        <MessageForm
+                            onSend={(text) => {
+                                sendMessage(active.contact, text)
+                                setSent({ conversationId: active.id, key: Date.now() })
+                            }}
+                        />
                     </>
                 )}
             </section>

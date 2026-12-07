@@ -1,4 +1,5 @@
 import preview from "@/.storybook/preview"
+import { expect, userEvent, within } from "storybook/test"
 import Messaging from "./Messaging"
 
 // Messaging page: list of the conversations + the open conversation.
@@ -41,6 +42,17 @@ export const ContactHost = meta.story({
 export const SendMessage = meta.story({
     name: "Envoyer un message",
     args: { newContact: NEW_HOST, propertyId: "de7a0001", selectedId: "host-13" },
+})
+
+/** A message sent: it is added to the conversation, and the green "Message envoyé" shows up */
+export const MessageSent = meta.story({
+    name: "Message envoyé",
+    args: { selectedId: "host-7" },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement)
+        await userEvent.type(canvas.getByRole("textbox", { name: "Votre message" }), "Bonjour Adrien{Enter}")
+        await expect(await canvas.findByRole("status")).toHaveTextContent("Message envoyé")
+    },
 })
 
 /** Real backend, new account: no conversation, the text explains how to write to a host */
