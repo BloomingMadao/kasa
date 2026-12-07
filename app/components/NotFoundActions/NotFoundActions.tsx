@@ -1,18 +1,16 @@
-"use client"
-import { useRouter } from "next/navigation"
 import Button from "@/app/components/Button/Button"
 
 /**
- * Buttons of the 404 page (app/not-found.tsx): back to the previous page, or to the homepage.
- * "use client": router.back() needs the history of the browser.
+ * Buttons of the 404 page (app/not-found.tsx): "Accueil" (/homepage) and "Logements" (/about).
+ * They change the page, so they are links (Button with href → `<Link>`), with the look of the
+ * buttons of the mockup: they can be opened in a new tab, and screen readers announce "lien".
+ * No "use client": a link needs no JavaScript of its own.
  */
 export default function NotFoundActions(){
-    const router = useRouter()
-
     return (
         <div className="flex flex-col gap-[14px]">
-            <Button onClick={() => router.push("/homepage")} className="w-[200px]">Accueil</Button>
-            <Button onClick={() => router.push("/about")} className="w-[200px]">Logements</Button>
+            <Button href="/homepage" className="w-[200px]">Accueil</Button>
+            <Button href="/about" className="w-[200px]">Logements</Button>
         </div>
-  )
+    )
 }
