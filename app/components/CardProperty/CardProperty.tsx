@@ -2,7 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import FavoriteButton from "@/app/components/FavoriteButton/FavoriteButton"
 import type { Property } from "@/app/lib/types"
-import { propertyUrl } from "@/app/lib/utils"
+import { formatPrice, propertyUrl } from "@/app/lib/utils"
 
 type CardPropertyProps = {
     /** The property, as getProperties() returns it (id, title, cover, location, price_per_night...) */
@@ -82,9 +82,9 @@ export default function CardProperty({ property, eager = false }: CardPropertyPr
                 )}
 
                 {/* Price: "100€" in black (medium), then "par nuit" in grey-dark, 8 px apart (mockup).
-                    toLocaleString("fr-FR"): 1200 → "1 200" */}
+                    formatPrice: 1200 → "1 200€", 89.5 → "89,50€" (lib/utils.ts) */}
                 <p className="mt-auto flex items-baseline gap-2 leading-5">
-                    <span className="font-medium">{property.price_per_night.toLocaleString("fr-FR")}€</span>
+                    <span className="font-medium">{formatPrice(property.price_per_night)}</span>
                     <span className="text-grey-dark">par nuit</span>
                 </p>
             </div>

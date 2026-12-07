@@ -10,18 +10,37 @@ import PropertyGallery from "@/app/components/PropertyGallery/PropertyGallery"
 import Tag from "@/app/components/Tag/Tag"
 import { getPropertyBySlug } from "@/app/lib/api"
 import { propertyJsonLd } from "@/app/lib/structured-data"
+import { formatPrice } from "@/app/lib/utils"
 
 // URL of the page: /property/<slug>, e.g. /property/appartement-cosy (see propertyUrl in lib/utils.ts)
 
+/** Length of the meta description: search engines show about 155 characters */
+const DESCRIPTION_LENGTH = 155
+
 /**
- * Tab title: "Kasa | `<title of the property>`".
+ * Tab title "Kasa | `<title of the property>`" and meta description (start of its description,
+ * or its title, location and price when it has none).
+ * Unknown slug: notFound(), so the tab shows "Kasa | Page introuvable" (app/not-found.tsx)
+ * and not the title of a property.
  * getPropertyBySlug is wrapped in cache() (lib/api.ts): the page asks for the same property
  * right after, without new requests.
  */
 export async function generateMetadata({ params }: PageProps<"/property/[slug]">): Promise<Metadata> {
     const { slug } = await params
     const response = await getPropertyBySlug(slug)
-    return { title: response.success ? response.data.title : "Logement" }
+    if (!response.success) {
+        if (response.status === 404) notFound()
+        return { title: "Logement" }
+    }
+
+    const property = response.data
+    const text = (property.description ?? "").replace(/\s+/g, " ").trim()
+    const description = text
+        ? text.length > DESCRIPTION_LENGTH
+            ? `${text.slice(0, DESCRIPTION_LENGTH - 1).trimEnd()}…`
+            : text
+        : `${property.title}${property.location ? `, ${property.location}` : ""} : ${formatPrice(property.price_per_night)} par nuit sur Kasa.`
+    return { title: property.title, description }
 }
 
 /**
@@ -95,7 +114,7 @@ export default async function PropertyDetailPage({ params }: PageProps<"/propert
 
                     {/* Price: not in the mockup (asked by the backlog). Same style as on the cards */}
                     <p className="mt-2 flex items-baseline gap-2 leading-5">
-                        <span className="font-medium">{property.price_per_night.toLocaleString("fr-FR")}€</span>
+                        <span className="font-medium">{formatPrice(property.price_per_night)}</span>
                         <span className="text-grey-dark">par nuit</span>
                     </p>
 

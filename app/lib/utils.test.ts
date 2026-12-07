@@ -34,17 +34,17 @@ describe("errorMessage (message d'erreur en français)", () => {
 })
 
 describe("formatPrice", () => {
-    // fr-FR: a no-break space before "€" (\u00a0), a narrow no-break space between thousands (\u202f)
+    // Like the mockups: "€" right after the number. fr-FR: a narrow no-break space between thousands (\u202f)
     it("prix rond : sans décimales", () => {
-        expect(formatPrice(95)).toBe("95\u00a0€")
+        expect(formatPrice(95)).toBe("95€")
     })
 
     it("prix avec centimes : 2 décimales et une virgule", () => {
-        expect(formatPrice(89.5)).toBe("89,50\u00a0€")
+        expect(formatPrice(89.5)).toBe("89,50€")
     })
 
     it("milliers séparés par une espace", () => {
-        expect(formatPrice(1200)).toBe("1\u202f200\u00a0€")
+        expect(formatPrice(1200)).toBe("1\u202f200€")
     })
 })
 

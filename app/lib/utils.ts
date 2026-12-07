@@ -117,17 +117,20 @@ export const ROLE_LABELS: Record<Role, string> = {
 };
 
 /**
- * Example: formatPrice(95) → "95 €", formatPrice(89.5) → "89,50 €"
+ * Price of a night, written like the mockups ("100€": no space before "€").
+ * Example: formatPrice(95) → "95€", formatPrice(89.5) → "89,50€" (2 decimals when there are
+ * cents, never "89,5€"), formatPrice(1200) → "1 200€".
+ * Used by the cards (CardProperty) and the page of a property.
  *
  * @param price - price in euros
  * @returns the price written the French way
  */
 export function formatPrice(price: number): string {
-  return price.toLocaleString("fr-FR", {
-    style: "currency",
-    currency: "EUR",
+  const amount = price.toLocaleString("fr-FR", {
     minimumFractionDigits: Number.isInteger(price) ? 0 : 2,
+    maximumFractionDigits: 2,
   });
+  return `${amount}€`;
 }
 
 /**
