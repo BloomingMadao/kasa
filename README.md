@@ -7,7 +7,7 @@ Ce dépôt est le front-end, réalisé avec Next.js (App Router) pour un projet 
 - **avec le backend** [kasa-backend](https://github.com/BloomingMadao/kasa-backend) (API Express + SQLite) ;
 - **sans backend**, avec des données de démonstration en mémoire (mode « mock »), pratique en local sans lancer le backend.
 
-> Site en ligne : _à venir (Vercel)_
+> Site en ligne : [kasa-zeta-nine.vercel.app](https://kasa-zeta-nine.vercel.app) (front sur Vercel)
 >
 > API en ligne : [kasa-backend-jwrm.onrender.com](https://kasa-backend-jwrm.onrender.com/docs.html) (backend sur Render, avec la documentation de l'API)
 >
@@ -278,7 +278,7 @@ URL_API=https://kasa-backend-jwrm.onrender.com
 
 Kasa is a holiday rental web app: log in, browse the properties and their details, save favorites, message the hosts and add a property. This repository is the front-end, built with Next.js (App Router) for an OpenClassrooms project. It runs either with the [kasa-backend](https://github.com/BloomingMadao/kasa-backend) API (Express + SQLite), or without any backend, using demo data kept in memory ("mock" mode).
 
-Online: the site _(coming soon, Vercel)_ and the [API](https://kasa-backend-jwrm.onrender.com/docs.html) (backend on Render, with the API documentation).
+Online: the [site](https://kasa-zeta-nine.vercel.app) (front-end on Vercel) and the [API](https://kasa-backend-jwrm.onrender.com/docs.html) (backend on Render, with the API documentation).
 
 ### Features
 
