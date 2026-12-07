@@ -41,9 +41,9 @@ Ce dépôt est le front-end, réalisé avec Next.js (App Router) pour un projet 
 | `/about` | Tout le monde | À propos de Kasa |
 
 - Un visiteur qui ouvre une page réservée est envoyé vers `/login`. Un utilisateur connecté qui ouvre `/login` ou `/signin` est envoyé vers `/homepage` (`proxy.ts`).
-- `/` redirige vers `/homepage`. Une adresse inconnue affiche la page 404.
+- `/` redirige vers `/homepage`. Une adresse inconnue affiche la page 404 (un visiteur non connecté est d'abord envoyé vers `/login`, comme pour toute page réservée).
 - Les **favoris** et la **messagerie** sont enregistrés dans le navigateur (localStorage, une liste par compte) : le backend n'a pas de messagerie, et le backlog demande un stockage local des favoris.
-- `/debug` est une page « bac à sable » pour essayer les composants. Elle ne fait pas partie du site et n'est pas indexée (`robots.txt`).
+- `/debug` est une page « bac à sable » pour essayer les composants avec `pnpm dev`. Elle ne fait pas partie du site : en production elle affiche la page 404, et elle n'est pas indexée (`robots.txt`).
 
 ## Technologies
 
@@ -143,6 +143,8 @@ pnpm start
 
 Avec `MOCK_DELAY_MS=0` pour mesurer le site avec Lighthouse.
 
+Avec le backend local (`USE_MOCK=false`, `URL_API=http://localhost:8000`), les photos envoyées s'affichent aussi dans cette version : `next.config.ts` autorise alors `next/image` à lire les images d'une adresse locale (voir `isLocalBackend`).
+
 ## Scripts
 
 | Commande | Rôle |
@@ -240,7 +242,10 @@ Variables d'environnement à définir dans Vercel :
 ```
 USE_MOCK=true
 MOCK_DELAY_MS=0
+ENABLE_EXPERIMENTAL_COREPACK=1
 ```
+
+`ENABLE_EXPERIMENTAL_COREPACK=1` : Vercel installe alors la version de pnpm du champ `packageManager` de `package.json` (pnpm 12), au lieu de la choisir d'après la version du `pnpm-lock.yaml`.
 
 `SITE_URL` est facultatif : sans lui, l'adresse de production de Vercel est utilisée.
 
@@ -314,4 +319,4 @@ Create a `.env` file there with `PORT=8000` and `JWT_SECRET=<your secret>`, then
 
 ### Deployment
 
-The online site (Vercel) runs in mock mode, with `USE_MOCK=true` and `MOCK_DELAY_MS=0`. Data changes stay in the server's memory: they are lost when Vercel restarts it, and another instance may not see them. Uploaded pictures are kept in memory too (50 MB at most). Favorites and messages stay in the browser.
+The online site (Vercel) runs in mock mode, with `USE_MOCK=true`, `MOCK_DELAY_MS=0` and `ENABLE_EXPERIMENTAL_COREPACK=1` (Vercel then installs the pnpm version of `packageManager`). Data changes stay in the server's memory: they are lost when Vercel restarts it, and another instance may not see them. Uploaded pictures are kept in memory too (50 MB at most). Favorites and messages stay in the browser.
