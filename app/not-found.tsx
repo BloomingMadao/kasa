@@ -1,15 +1,19 @@
 import type { Metadata } from "next"
 import NotFoundActions from "@/app/components/NotFoundActions/NotFoundActions"
 
-// Tab title: "Kasa | Page introuvable" (template of app/layout.tsx).
-// Allowed here because this file is a Server Component (no "use client").
+/**
+ * Tab title: "Kasa | Page introuvable" (template of app/layout.tsx).
+ * Allowed here because this file is a Server Component (no "use client").
+ */
 export const metadata: Metadata = { title: "Page introuvable" }
 
-// 404 page: shown for every URL that doesn't exist, and when a page calls notFound().
-// The buttons need the browser (useRouter, onClick): they are in NotFoundActions,
-// a Client Component. A Server Component can display a Client Component, as long as
-// it doesn't pass it a function.
-// <main>: the root layout has none, and each page needs one (main content landmark).
+/**
+ * 404 page: shown for every URL that doesn't exist, and when a page calls notFound().
+ * The buttons need the browser (useRouter, onClick): they are in NotFoundActions,
+ * a Client Component. A Server Component can display a Client Component, as long as
+ * it doesn't pass it a function.
+ * `<main>`: the root layout has none, and each page needs one (main content landmark).
+ */
 export default function NotFound() {
   return (
       <main className="flex flex-1 flex-col items-center justify-center gap-[40px] px-4 py-8">

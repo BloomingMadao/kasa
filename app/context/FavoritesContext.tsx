@@ -10,13 +10,15 @@ import { createContext, useCallback, useContext, useMemo, useSyncExternalStore, 
 // ============================================================================
 
 type FavoritesContextValue = {
-    // Ids of the favorite properties, in the order they were added
+    /** Ids of the favorite properties, in the order they were added */
     favoriteIds: string[]
-    // false while the list isn't read yet: on the server (no localStorage there)
-    // and during the hydration of the page in the browser
+    /**
+     * false while the list isn't read yet: on the server (no localStorage there)
+     * and during the hydration of the page in the browser
+     */
     ready: boolean
     isFavorite: (propertyId: string) => boolean
-    // Adds the property to the favorites, or removes it if it is already there
+    /** Adds the property to the favorites, or removes it if it is already there */
     toggleFavorite: (propertyId: string) => void
 }
 
@@ -26,13 +28,15 @@ const FavoritesContext = createContext<FavoritesContextValue | null>(null)
 //  localStorage
 // ----------------------------------------------------------------------------
 
-// Key of the list in localStorage: one list per account ("kasa-favorites-12" for the user 12),
-// so 2 accounts on the same browser don't share their favorites
+/**
+ * Key of the list in localStorage: one list per account ("kasa-favorites-12" for the user 12),
+ * so 2 accounts on the same browser don't share their favorites
+ */
 function storageKey(userId: number | null) {
     return userId === null ? "kasa-favorites" : `kasa-favorites-${userId}`
 }
 
-// Functions to call when the list changes (given by useSyncExternalStore)
+/** Functions to call when the list changes (given by useSyncExternalStore) */
 const listeners = new Set<() => void>()
 
 function subscribe(listener: () => void) {
@@ -45,8 +49,10 @@ function subscribe(listener: () => void) {
     }
 }
 
-// Text saved in localStorage, e.g. '["c67ab8a7","b9123946"]'.
-// "[]" when there is nothing yet, or when localStorage is blocked (some private modes)
+/**
+ * Text saved in localStorage, e.g. '["c67ab8a7","b9123946"]'.
+ * "[]" when there is nothing yet, or when localStorage is blocked (some private modes)
+ */
 function readRaw(key: string): string {
     try {
         return localStorage.getItem(key) ?? "[]"
@@ -55,7 +61,7 @@ function readRaw(key: string): string {
     }
 }
 
-// Text → list of ids. An empty list if the text isn't valid (e.g. edited by hand in the DevTools)
+/** Text → list of ids. An empty list if the text isn't valid (e.g. edited by hand in the DevTools) */
 function parseIds(raw: string | null): string[] {
     if (!raw) return []
     try {
@@ -81,12 +87,13 @@ function writeIds(key: string, ids: string[]) {
 // ----------------------------------------------------------------------------
 
 type FavoritesProviderProps = {
-    // Id of the logged-in user (null: not logged in)
+    /** Id of the logged-in user (null: not logged in) */
     userId: number | null
+    /** The components that can read and change the favorites */
     children: ReactNode
 }
 
-// Gives the favorites to all the components inside it (see app/(protected)/layout.tsx)
+/** Gives the favorites to all the components inside it (see app/(protected)/layout.tsx) */
 export function FavoritesProvider({ userId, children }: FavoritesProviderProps) {
     const key = storageKey(userId)
 
@@ -120,7 +127,12 @@ export function FavoritesProvider({ userId, children }: FavoritesProviderProps) 
     return <FavoritesContext value={value}>{children}</FavoritesContext>
 }
 
-// To read the favorites in a component: const { isFavorite, toggleFavorite } = useFavorites()
+/**
+ * To read the favorites in a component: const { isFavorite, toggleFavorite } = useFavorites()
+ *
+ * @returns favoriteIds, ready, isFavorite and toggleFavorite
+ * @throws when it is used outside `<FavoritesProvider>`
+ */
 export function useFavorites() {
     const context = useContext(FavoritesContext)
     if (!context) {

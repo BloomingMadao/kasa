@@ -6,10 +6,15 @@ import { logout } from "@/app/lib/actions"
 import Logo from "@/public/image/logo-kasa-full.svg"
 
 type HeaderProps = {
-    // false: a visitor without an account (only possible on /about, the public page)
+    /** false: a visitor without an account (only possible on /about, the public page) */
     loggedIn: boolean
 }
 
+/**
+ * Header of the pages on desktop (1024 px and more), white bar 1006 px wide (mockup):
+ * menu, logo, "+Ajouter un logement", favorites, messaging, log out (or "Se connecter").
+ * Under 1024 px, MobileNav takes its place (both are in the page, CSS shows one).
+ */
 export default function Header({ loggedIn }: HeaderProps){
     return(
         <>

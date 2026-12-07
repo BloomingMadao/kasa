@@ -9,8 +9,10 @@ export const metadata: Metadata = {
     title: "Page de connexion"
 }
 
-// searchParams: what comes after the "?" in the URL.
-// ?expired=1: the session has expired (see request() in app/lib/api.ts and proxy.ts)
+/**
+ * searchParams: what comes after the "?" in the URL.
+ * ?expired=1: the session has expired (see request() in app/lib/api.ts and proxy.ts)
+ */
 export default async function Login({ searchParams }: PageProps<"/login">){
     const { expired } = await searchParams
 

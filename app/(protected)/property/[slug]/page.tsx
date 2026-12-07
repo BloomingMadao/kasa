@@ -13,15 +13,22 @@ import { propertyJsonLd } from "@/app/lib/structured-data"
 
 // URL of the page: /property/<slug>, e.g. /property/appartement-cosy (see propertyUrl in lib/utils.ts)
 
-// Tab title: "Kasa | <title of the property>".
-// getPropertyBySlug is wrapped in cache() (lib/api.ts): the page asks for the same property
-// right after, without new requests.
+/**
+ * Tab title: "Kasa | `<title of the property>`".
+ * getPropertyBySlug is wrapped in cache() (lib/api.ts): the page asks for the same property
+ * right after, without new requests.
+ */
 export async function generateMetadata({ params }: PageProps<"/property/[slug]">): Promise<Metadata> {
     const { slug } = await params
     const response = await getPropertyBySlug(slug)
     return { title: response.success ? response.data.title : "Logement" }
 }
 
+/**
+ * Page of a property (/property/`<slug>`): gallery, title, location, tags, host card,
+ * description and equipments, with its JSON-LD (Product) for search engines.
+ * Unknown slug: notFound() (404 page).
+ */
 export default async function PropertyDetailPage({ params }: PageProps<"/property/[slug]">) {
     const { slug } = await params
     const response = await getPropertyBySlug(slug)

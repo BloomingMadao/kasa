@@ -37,7 +37,7 @@ export const MOCK_PASSWORD = "secret123";
  *  to measure it with Lighthouse (each page waits this delay for each mock call). */
 export const MOCK_DELAY_MS = Number(process.env.MOCK_DELAY_MS ?? 1000);
 
-// Images of the seed: hosted by OpenClassrooms (allowed in next.config.ts for next/image)
+/** Images of the seed: hosted by OpenClassrooms (allowed in next.config.ts for next/image) */
 const s3 = (file: string) =>
   `https://s3-eu-west-1.amazonaws.com/course.oc-static.com/projects/front-end-kasa-project/${file}`;
 
@@ -80,7 +80,8 @@ export interface MockRating {
   user_id: number;
   score: number;
   comment: string | null;
-  created_at: string; // like SQLite: "2026-11-26 13:56:34" (UTC)
+  /** like SQLite: "2026-11-26 13:56:34" (UTC) */
+  created_at: string;
 }
 
 /** favorites */
@@ -94,6 +95,7 @@ export interface MockFavorite {
 // Users
 // ----------------------------------------------------------------------------
 
+/** Users of the mock: the 12 hosts of the seed + the demo accounts */
 export const users: MockUser[] = [
   // The 12 hosts of the backend's seed (data/properties.json): no email, no password
   { id: 1, name: "Nathalie Jean", email: null, picture: s3("profile-picture-12.jpg"), role: "owner", password: null },
@@ -118,6 +120,7 @@ export const users: MockUser[] = [
 // Properties (in the order of the backend's seed)
 // ----------------------------------------------------------------------------
 
+/** Properties of the mock: the seed of the backend (+ the 2 demo properties) */
 export const properties: MockProperty[] = [
   {
     id: "c67ab8a7",
@@ -470,6 +473,8 @@ export const properties: MockProperty[] = [
 // (example: { id: 1, property_id: "c67ab8a7", user_id: 14, score: 4, comment: "Très bien", created_at: "2026-11-20 10:00:00" })
 // ----------------------------------------------------------------------------
 
+/** Ratings given in mock mode (empty at start, kept in memory) */
 export const ratings: MockRating[] = [];
 
+/** Favorites of the mock (empty at start, kept in memory) */
 export const favorites: MockFavorite[] = [];

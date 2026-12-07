@@ -11,8 +11,10 @@ import {
     type Conversation,
 } from "@/app/lib/messages"
 
-// Text saved → conversations. Nothing saved yet: the demo conversations.
-// An empty list if the text isn't valid (e.g. edited by hand in the DevTools)
+/**
+ * Text saved → conversations. Nothing saved yet: the demo conversations.
+ * An empty list if the text isn't valid (e.g. edited by hand in the DevTools)
+ */
 function parseConversations(raw: string | null): Conversation[] {
     if (raw === null) return demoConversations()
     try {
@@ -30,6 +32,9 @@ function parseConversations(raw: string | null): Conversation[] {
  * - ready: false on the server and during hydration (localStorage not read yet)
  * - sendMessage(contact, text): adds a message (and creates the conversation the 1st time)
  * - markAsRead(id): the conversation is no longer "unread"
+ *
+ * @param userId - id of the logged-in user (null: nothing is saved)
+ * @returns conversations, ready, sendMessage and markAsRead
  */
 export function useConversations(userId: number | null) {
     const [raw, setRaw] = useStoredValue(userId === null ? "kasa-messages" : `kasa-messages-${userId}`)

@@ -16,11 +16,13 @@ export const metadata: Metadata = {
   description: "Plateforme de réservation",
 };
 
-// Root layout: shared by EVERY page (html, body, font, global CSS).
-// No Header/Footer here: a nested layout can add things around a page, but it can never
-// remove what a parent layout shows. So Header/Footer are in (protected)/layout.tsx,
-// and the (auth) pages (login, signin) don't have them.
-// body: at least the height of the screen (min-h-dvh), in a column (flex-col).
+/**
+ * Root layout: shared by EVERY page (html, body, font, global CSS).
+ * No Header/Footer here: a nested layout can add things around a page, but it can never
+ * remove what a parent layout shows. So Header/Footer are in (protected)/layout.tsx,
+ * and the (auth) pages (login, signin) don't have them.
+ * body: at least the height of the screen (min-h-dvh), in a column (flex-col).
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html

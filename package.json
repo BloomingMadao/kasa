@@ -20,6 +20,7 @@
   "devDependencies": {
     "@storybook/addon-a11y": "11.0.2",
     "@storybook/addon-docs": "11.0.2",
+    "@storybook/addon-vitest": "11.0.2",
     "@storybook/nextjs-vite": "11.0.2",
     "@svgr/webpack": "^8.1.0",
     "@tailwindcss/turbopack": "4.3.3",
@@ -39,7 +40,10 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vite-plugin-svgr": "^5.2.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "playwright": "latest"
   },
   "packageManager": "pnpm@12.10.1"
 }

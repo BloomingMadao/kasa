@@ -8,6 +8,7 @@ export const metadata: Metadata = {
     title: "Page d'inscription"
 }
 
+/** Page /signin: sign-up form (AuthForm, isLogin=false). */
 export default function Signin(){
     return(
         // w-full max-w-[742px]: 742 px wide like the mockup, but never wider than the screen

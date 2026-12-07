@@ -1,31 +1,37 @@
 import Icon from "@/app/components/Icon/Icon"
 
 type AlertProps = {
-    // Main message, in bold, e.g. "Email ou mot de passe incorrect"
+    /** Main message, in bold, e.g. "Email ou mot de passe incorrect" */
     message: string
-    // Optional details, as a list under the message (e.g. "Le prénom est obligatoire")
+    /** Optional details, as a list under the message (e.g. "Le prénom est obligatoire") */
     errors?: string[]
-    // "error" (default): red-main. "info": grey-dark, for a message that is not an error
-    // (e.g. "Votre session a expiré")
+    /**
+     * "error" (default): red-main. "info": grey-dark, for a message that is not an error
+     * (e.g. "Votre session a expiré")
+     */
     variant?: "error" | "info"
-    // If onClose is given, a cross is shown to close the alert.
-    // The parent decides: it stops showing the Alert when onClose is called (see AuthForm)
+    /**
+     * If onClose is given, a cross is shown to close the alert.
+     * The parent decides: it stops showing the Alert when onClose is called (see AuthForm)
+     */
     onClose?: () => void
-    // Extra classes, e.g. a max width: className="max-w-[360px]"
+    /** Extra classes, e.g. a max width: className="max-w-[360px]" */
     className?: string
 }
 
-// Full class names (not `alert-${variant}`): easier to find in globals.css
+/** Full class names (not `alert-${variant}`): easier to find in globals.css */
 const VARIANT_CLASSES = {
     error: "alert-error",
     info: "alert-info",
 }
 
-// Message of a form or a page (inspired by the Alert of Abricot).
-// role="alert" (error): screen readers read it at once, wherever the focus is.
-// role="status" (info): read too, but without cutting off what is being read.
-// No "use client": it works in Server and Client Components.
-// (onClose is a function: only a Client Component can give it, e.g. AuthForm)
+/**
+ * Message of a form or a page (inspired by the Alert of Abricot).
+ * role="alert" (error): screen readers read it at once, wherever the focus is.
+ * role="status" (info): read too, but without cutting off what is being read.
+ * No "use client": it works in Server and Client Components.
+ * (onClose is a function: only a Client Component can give it, e.g. AuthForm)
+ */
 export default function Alert({
     message,
     errors = [],

@@ -16,12 +16,14 @@ const LINKS = [
 ]
 
 type MobileNavProps = {
-    // false: a visitor without an account (only possible on /about, the public page)
+    /** false: a visitor without an account (only possible on /about, the public page) */
     loggedIn: boolean
 }
 
-// Header on phones and tablets (below lg = 1024 px; the desktop Header takes over above).
-// Mockup: 390 px wide screen. Closed: logo + menu icon. Open: full-screen menu.
+/**
+ * Header on phones and tablets (below lg = 1024 px; the desktop Header takes over above).
+ * Mockup: 390 px wide screen. Closed: logo + menu icon. Open: full-screen menu.
+ */
 export default function MobileNav({ loggedIn }: MobileNavProps){
     const dialogRef = useRef<HTMLDialogElement>(null)
     // Only for aria-expanded on the menu button

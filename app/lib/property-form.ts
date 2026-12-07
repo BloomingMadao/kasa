@@ -66,9 +66,14 @@ export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif
 /** French postal code: 5 digits (Corsica too: 20000, 20200…) */
 export const POSTAL_CODE_REGEX = /^\d{5}$/
 
-/** Why this file can't be sent (null: it can). Used by the page AND by /api/upload:
- *  the page gives the message at once, the server checks again (the page can be bypassed).
- *  \u00a0: non-breaking space inside « » and before "Mo" (French typography) */
+/**
+ * Why this file can't be sent (null: it can). Used by the page AND by /api/upload:
+ * the page gives the message at once, the server checks again (the page can be bypassed).
+ * \u00a0: non-breaking space inside « » and before "Mo" (French typography)
+ *
+ * @param file - the chosen file (its name, format and size)
+ * @returns the message to show, or null when the file can be sent
+ */
 export function imageFileError(file: { name: string; type: string; size: number }): string | null {
     if (!IMAGE_TYPES.includes(file.type)) {
         return `«\u00a0${file.name}\u00a0» n’est pas une image acceptée (JPG, PNG, WebP, AVIF ou GIF)`

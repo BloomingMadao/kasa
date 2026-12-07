@@ -16,6 +16,10 @@ export default defineMain({
         "@storybook/addon-docs",
         // "Accessibility" panel: axe checks each story (contrast, labels, roles…)
         "@storybook/addon-a11y",
+        // Runs the stories as tests (Vitest, in a real browser): each story must display
+        // without error, its play function must pass, and axe must find no violation.
+        // pnpm test-storybook, or the "Run tests" button of the sidebar
+        "@storybook/addon-vitest",
     ],
     framework: {
         name: "@storybook/nextjs-vite",
@@ -36,6 +40,9 @@ export default defineMain({
             // Tailwind v4 (in the app: @tailwindcss/turbopack in next.config.ts)
             tailwindcss(),
         ]
+        // /public is already served by staticDirs (above). Without its own public folder,
+        // Vite no longer warns on each import of a file of /public (the icons, the logos)
+        config.publicDir = false
         return config
     },
 })

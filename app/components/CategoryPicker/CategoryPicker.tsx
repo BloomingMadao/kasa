@@ -3,12 +3,14 @@ import { useRef, useState } from "react"
 import Input from "@/app/components/Input/Input"
 import { CATEGORIES, MAX_TAG_LENGTH } from "@/app/lib/property-form"
 
-// "Catégories" block of the "Ajouter une propriété" form (mockup):
-// - the categories, as grey tags (.tag): a click selects / unselects one (aria-pressed).
-//   Selected: red-main background, white text (not in the mockup, like the red heart of a favorite)
-// - "Ajouter une catégorie personnalisée": field + "+" button (Input "add_image"), Enter does the same.
-//   The new category is added at the end of the list, already selected.
-// Each selected category is sent with the form in a hidden field name="tags".
+/**
+ * "Catégories" block of the "Ajouter une propriété" form (mockup):
+ * - the categories, as grey tags (.tag): a click selects / unselects one (aria-pressed).
+ *   Selected: red-main background, white text (not in the mockup, like the red heart of a favorite)
+ * - "Ajouter une catégorie personnalisée": field + "+" button (Input "add_image"), Enter does the same.
+ *   The new category is added at the end of the list, already selected.
+ * Each selected category is sent with the form in a hidden field name="tags".
+ */
 export default function CategoryPicker() {
     // All the tags shown: the categories of the list + the ones added by the host
     const [tags, setTags] = useState<string[]>([...CATEGORIES])

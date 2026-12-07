@@ -7,9 +7,11 @@ export const metadata: Metadata = {
     title: "Ajouter une propriété"
 }
 
-// "Ajouter une propriété" page (mockups: desktop and mobile).
-// Content 1168 px wide at most (max-w 1200 px - 2 × 16 px), centered.
-// Under the header: 26 px (mobile), 40 px (desktop). Above the footer: 10 px (mobile), 40 px (desktop)
+/**
+ * "Ajouter une propriété" page (mockups: desktop and mobile).
+ * Content 1168 px wide at most (max-w 1200 px - 2 × 16 px), centered.
+ * Under the header: 26 px (mobile), 40 px (desktop). Above the footer: 10 px (mobile), 40 px (desktop)
+ */
 export default async function AddPropertyPage() {
     const user = await getCurrentUser()
 

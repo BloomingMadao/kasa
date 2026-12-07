@@ -8,6 +8,9 @@ import { AUTH_PAGES, PUBLIC_PAGES } from "@/app/lib/site"
  * Runs before every page (Next 16: proxy.ts replaces middleware.ts, at the root of the project).
  * It only checks that the "token" cookie exists: the backend checks the token itself
  * on every API call (and api.ts sends back to /login?expired=1 if it refuses it).
+ *
+ * @param request - the request of the page
+ * @returns a redirect (to /login or /homepage), or next(): the page is shown
  */
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl
@@ -38,6 +41,7 @@ export function proxy(request: NextRequest) {
   return NextResponse.next()
 }
 
+/** Pages where the proxy runs (matcher of Next.js) */
 export const config = {
   // Excludes static files (images, favicon…) and the API
   matcher: ["/((?!api|_next/static|_next/image|.*\\..*).*)"],

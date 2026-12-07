@@ -9,6 +9,10 @@ import { getMockImage } from "@/app/lib/mock-api"
 //  like a deleted file on the real backend.
 // ============================================================================
 
+/**
+ * Answers the image kept by the mock under this file name (404 if unknown).
+ * @param params - { name }: the file name, e.g. "1796476764777-17f7e4d3.jpg"
+ */
 export async function GET(_request: Request, { params }: { params: Promise<{ name: string }> }) {
     const { name } = await params
     const image = getMockImage(name)

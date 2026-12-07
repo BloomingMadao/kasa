@@ -7,79 +7,100 @@ import Icon from "@/app/components/Icon/Icon"
 // Variant names = the "Property 1" values of the Figma "Form" component:
 // Text, text_long, add_image, delete_image, Checkbox
 
-// Props shared by the 4 field variants (label above a text field)
+/** Props shared by the 4 field variants (label above a text field) */
 type FieldBaseProps = {
-    // Text shown above the field (also read by screen readers)
+    /** Text shown above the field (also read by screen readers) */
     label: string
-    // Form field name, e.g. name="title"
+    /** Form field name, e.g. name="title" */
     name?: string
-    // "Aide contextuelle" of the mockup: grey text shown while the field is empty
+    /** "Aide contextuelle" of the mockup: grey text shown while the field is empty */
     placeholder?: string
-    // Controlled field: value + onChange (the parent component keeps the text)...
+    /** Controlled field: value + onChange (the parent component keeps the text)... */
     value?: string
-    // ...or uncontrolled field: defaultValue only (the browser keeps the text)
+    /** ...or uncontrolled field: defaultValue only (the browser keeps the text) */
     defaultValue?: string
+    /** The form can't be sent while the field is empty (message of the browser) */
     required?: boolean
-    // Lets the browser and password managers fill in the field:
-    // "email", "name", "current-password" (login), "new-password" (sign up)…
+    /**
+     * Lets the browser and password managers fill in the field:
+     * "email", "name", "current-password" (login), "new-password" (sign up)…
+     */
     autoComplete?: string
-    // Extra classes on the outer element (e.g. width, margins)
+    /** Extra classes on the outer element (e.g. width, margins) */
     className?: string
 }
 
-// Props shared by the 3 one-line variants (Text, add_image, delete_image)
+/** Props shared by the 3 one-line variants (Text, add_image, delete_image) */
 type OneLineProps = FieldBaseProps & {
-    // "url" for an image address: phone keyboard with "/" and ".com", and the browser checks the format
+    /** "url" for an image address: phone keyboard with "/" and ".com", and the browser checks the format */
     type?: "text" | "email" | "password" | "url" | "number"
-    // Keyboard of the phone: "numeric" (digits only, e.g. a postal code), "decimal" (digits and
-    // a comma, e.g. a price). Unlike type="number", the field stays a text: no arrows, no "e"
+    /**
+     * Keyboard of the phone: "numeric" (digits only, e.g. a postal code), "decimal" (digits and
+     * a comma, e.g. a price). Unlike type="number", the field stays a text: no arrows, no "e"
+     */
     inputMode?: "text" | "numeric" | "decimal"
-    // Most characters that can be typed (e.g. 5 for a postal code)
+    /** Most characters that can be typed (e.g. 5 for a postal code) */
     maxLength?: number
+    /** Called at each key typed (controlled field) */
     onChange?: (event: ChangeEvent<HTMLInputElement>) => void
 }
 
-// Text: one-line field (default)
+/** Text: one-line field (default) */
 type TextInputProps = OneLineProps & {
+    /** One-line field (default): "Text" in Figma */
     variant?: "text"
 }
 
-// text_long: multi-line field (the user can make it taller)
+/** text_long: multi-line field (the user can make it taller) */
 type TextLongInputProps = FieldBaseProps & {
+    /** Multi-line field (`<textarea>`, 120 px high): "text_long" in Figma */
     variant: "text_long"
+    /** Called at each key typed (controlled field) */
     onChange?: (event: ChangeEvent<HTMLTextAreaElement>) => void
 }
 
-// add_image: field + red "+" button (e.g. add an image). Enter in the field does the same.
+/** add_image: field + red "+" button (e.g. add an image). Enter in the field does the same. */
 type AddImageInputProps = OneLineProps & {
+    /** Field + red "+" button: "add_image" in Figma */
     variant: "add_image"
+    /** Called by the "+" button and by Enter in the field */
     onAdd: () => void
-    // Name of the "+" button for screen readers, e.g. "Ajouter l'image"
+    /** Name of the "+" button for screen readers, e.g. "Ajouter l'image" */
     actionLabel: string
 }
 
-// delete_image: field + red "×" button (e.g. remove an image)
+/** delete_image: field + red "×" button (e.g. remove an image) */
 type DeleteImageInputProps = OneLineProps & {
+    /** Field + red "×" button: "delete_image" in Figma */
     variant: "delete_image"
+    /** Called by the "×" button */
     onDelete: () => void
-    // Name of the "×" button for screen readers, e.g. "Supprimer l'image 2"
+    /** Name of the "×" button for screen readers, e.g. "Supprimer l'image 2" */
     actionLabel: string
 }
 
-// Checkbox: box + its text on the right (CheckBox component)
+/** Checkbox: box + its text on the right (CheckBox component) */
 type CheckboxInputProps = {
+    /** Box + its text (CheckBox component): "Checkbox" in Figma */
     variant: "checkbox"
-    // Text on the right of the box: plain text ("Wifi"), or text with a link
-    // (e.g. "J'accepte les <Link>conditions générales d'utilisation</Link>")
+    /**
+     * Text on the right of the box: plain text ("Wifi"), or text with a link
+     * (e.g. "J'accepte les `<Link>conditions générales d'utilisation</Link>`")
+     */
     label: ReactNode
+    /** Form field name, e.g. name="equipments" */
     name?: string
-    // Value sent with the form when the box is checked, e.g. value="wifi"
+    /** Value sent with the form when the box is checked, e.g. value="wifi" */
     value?: string
+    /** Controlled box: checked + onChange (the parent component keeps the state)... */
     checked?: boolean
+    /** ...or uncontrolled box: defaultChecked only (the browser keeps the state) */
     defaultChecked?: boolean
-    // The form can't be sent while the box is unchecked
+    /** The form can't be sent while the box is unchecked */
     required?: boolean
+    /** Called when the box is checked / unchecked */
     onChange?: (event: ChangeEvent<HTMLInputElement>) => void
+    /** Extra classes on the outer element */
     className?: string
 }
 
@@ -90,8 +111,10 @@ type InputProps =
     | DeleteImageInputProps
     | CheckboxInputProps
 
-// "use client": useId() and the Enter key handling of the "add_image" variant.
-// (onChange, onAdd and onDelete can only be passed from a Client Component.)
+/**
+ * "use client": useId() and the Enter key handling of the "add_image" variant.
+ * (onChange, onAdd and onDelete can only be passed from a Client Component.)
+ */
 export default function Input(props: InputProps) {
     // Unique id that links the <label> to its field: a click on the label focuses the field,
     // and screen readers read the label when the field gets the focus

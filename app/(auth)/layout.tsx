@@ -1,5 +1,7 @@
-// Layout of the login and signin pages: no Header/Footer (they are in (protected)/layout.tsx).
-// The route group "(auth)" doesn't change the URLs: /login, /signin.
+/**
+ * Layout of the login and signin pages: no Header/Footer (they are in (protected)/layout.tsx).
+ * The route group "(auth)" doesn't change the URLs: /login, /signin.
+ */
 export default function AuthLayout({ children }: LayoutProps<"/">) {
     return (
         // <main>: the main content of the page (the root layout doesn't have one)

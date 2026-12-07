@@ -3,15 +3,21 @@ import { useId, useState, type ReactNode } from "react"
 import Icon from "@/app/components/Icon/Icon"
 
 type CollapseProps = {
+    /** Title, also the button that opens / closes the section (e.g. "Équipements") */
     title: string
+    /** Content shown when the section is open */
     children: ReactNode
+    /** Open when the page is displayed (default: true) */
     defaultOpen?: boolean
+    /** Extra classes on the section */
     className?: string
 }
 
-// Section that opens and closes when its title is clicked (backlog: "collapse"),
-// with a smooth height animation.
-// Open by default: the mockup shows the sections open. The arrow is not in the mockup.
+/**
+ * Section that opens and closes when its title is clicked (backlog: "collapse"),
+ * with a smooth height animation.
+ * Open by default: the mockup shows the sections open. The arrow is not in the mockup.
+ */
 export default function Collapse({ title, children, defaultOpen = true, className = "" }: CollapseProps) {
     const [open, setOpen] = useState(defaultOpen)
     // Links the button to the content it opens (aria-controls)

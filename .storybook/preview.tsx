@@ -22,10 +22,10 @@ export default definePreview({
     parameters: {
         // next/navigation (usePathname, useRouter): the App Router of the app
         nextjs: { appDirectory: true },
-        // Controls panel: colors and dates recognized by the name of the prop
-        controls: {
-            matchers: { color: /(background|color)$/i, date: /Date$/i },
-        },
+        // No controls.matchers (color / date pickers guessed from the name of the prop, in the
+        // Storybook template): the colors of Kasa are names of the theme ("red-main"…), chosen
+        // in a list, and its dates are texts (e.g. the "date" of ConversationItem: "14:04")
+
         // Accessibility panel: axe checks every story (WCAG 2.x A and AA rules).
         // "error": a violation makes the story fail when the stories are run as tests
         a11y: { test: "error" },

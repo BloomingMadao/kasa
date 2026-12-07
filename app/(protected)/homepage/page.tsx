@@ -8,9 +8,11 @@ export const metadata: Metadata = {
     title: "Accueil"
 }
 
-// The 3 steps of "Comment ça marche ?" (texts of the mockups).
-// "\n" = line break of the mockups (shown thanks to whitespace-pre-line).
-// The 1st text has none: in the mockups it just wraps on its own (desktop and mobile)
+/**
+ * The 3 steps of "Comment ça marche ?" (texts of the mockups).
+ * "\n" = line break of the mockups (shown thanks to whitespace-pre-line).
+ * The 1st text has none: in the mockups it just wraps on its own (desktop and mobile)
+ */
 const STEPS = [
     {
         title: "Recherchez",
@@ -26,8 +28,10 @@ const STEPS = [
     },
 ]
 
-// async: the page waits for the API (the properties) before it is sent to the browser.
-// Meanwhile, Next.js shows app/(protected)/loading.tsx (the Loader)
+/**
+ * async: the page waits for the API (the properties) before it is sent to the browser.
+ * Meanwhile, Next.js shows app/(protected)/loading.tsx (the Loader)
+ */
 export default async function Homepage(){
     // The favorites are not read here: each heart reads them in FavoritesContext (localStorage)
     const propertiesResponse = await getProperties()

@@ -5,16 +5,20 @@ import type { Property } from "@/app/lib/types"
 import { propertyUrl } from "@/app/lib/utils"
 
 type CardPropertyProps = {
-    // The property, as getProperties() returns it (id, title, cover, location, price_per_night...)
+    /** The property, as getProperties() returns it (id, title, cover, location, price_per_night...) */
     property: Property
-    // true for the cards visible without scrolling (the first ones of the page):
-    // their photo loads at once instead of waiting (lazy loading), the page shows faster
+    /**
+     * true for the cards visible without scrolling (the first ones of the page):
+     * their photo loads at once instead of waiting (lazy loading), the page shows faster
+     */
     eager?: boolean
 }
 
-// Card of a property (mockup "Card propriété": 355 × 552).
-// It takes the width of its container (the page's grid decides): at 355 px, it's the mockup.
-// No "use client": only FavoriteButton needs the browser (click), the rest is rendered on the server.
+/**
+ * Card of a property (mockup "Card propriété": 355 × 552).
+ * It takes the width of its container (the page's grid decides): at 355 px, it's the mockup.
+ * No "use client": only FavoriteButton needs the browser (click), the rest is rendered on the server.
+ */
 export default function CardProperty({ property, eager = false }: CardPropertyProps) {
     return (
         // relative: for the link stretched over the whole card, and for the heart.

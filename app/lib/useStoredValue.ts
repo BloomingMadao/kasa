@@ -7,7 +7,7 @@ import { useCallback, useSyncExternalStore } from "react"
 //  Used by the messages (useConversations).
 // ============================================================================
 
-// Functions to call when a saved value changes (given by useSyncExternalStore)
+/** Functions to call when a saved value changes (given by useSyncExternalStore) */
 const listeners = new Set<() => void>()
 
 function subscribe(listener: () => void) {
@@ -20,7 +20,7 @@ function subscribe(listener: () => void) {
     }
 }
 
-// null: nothing saved under this key (or localStorage blocked, in some private modes)
+/** null: nothing saved under this key (or localStorage blocked, in some private modes) */
 function read(key: string): string | null {
     try {
         return localStorage.getItem(key)
@@ -35,6 +35,9 @@ function read(key: string): string | null {
  * - value: `undefined` on the server and during the hydration of the page (localStorage
  *   only exists in the browser: "not read yet"), `null` when nothing is saved, otherwise the text
  * - setValue(text): saves the text and re-renders every component that reads this key
+ *
+ * @param key - key in localStorage, e.g. "kasa-messages-12"
+ * @returns [value, setValue]
  */
 export function useStoredValue(key: string): [string | null | undefined, (value: string) => void] {
     // useSyncExternalStore: the React way to read data stored outside React.

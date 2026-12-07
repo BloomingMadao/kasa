@@ -12,8 +12,10 @@ import IconPlus from "@/public/Icons/Icon-plus.svg"
 import IconSend from "@/public/Icons/Icon-send.svg"
 import IconStar from "@/public/Icons/Icon-star.svg"
 
-// All the icons of /public/Icons (exported from Figma).
-// To add one: put the .svg in /public/Icons, import it above and add it here.
+/**
+ * All the icons of /public/Icons (exported from Figma).
+ * To add one: put the .svg in /public/Icons, import it above and add it here.
+ */
 const ICONS = {
     back: IconBack,
     chevron: IconChevron,
@@ -28,10 +30,12 @@ const ICONS = {
     star: IconStar,
 }
 
-// Colors of the @theme in globals.css (keep this list in sync with it).
-// Full class names (not `text-${color}`): Tailwind only generates the classes
-// it finds written in full in the code.
-// "current": the color of the surrounding text, e.g. a link (follows its hover color).
+/**
+ * Colors of the @theme in globals.css (keep this list in sync with it).
+ * Full class names (not `text-${color}`): Tailwind only generates the classes
+ * it finds written in full in the code.
+ * "current": the color of the surrounding text, e.g. a link (follows its hover color).
+ */
 const COLORS = {
     current: "",
     "red-main": "text-red-main",
@@ -42,21 +46,28 @@ const COLORS = {
     black: "text-black",
 }
 
+/** Name of an icon: "back", "message", "plus"… */
 export type IconName = keyof typeof ICONS
+/** Color of an icon: a color of the theme, or "current" (color of the text around it) */
 export type IconColor = keyof typeof COLORS
 
 type IconProps = {
+    /** Which icon of /public/Icons */
     name: IconName
+    /** Color of the theme, or "current": the color of the text around it */
     color: IconColor
-    // Optional: another size than the SVG's own size
+    /** Optional: another size than the SVG's own size */
     width?: number
+    /** Optional: another height than the SVG's own height */
     height?: number
 }
 
-// Displays an icon of /public/Icons in one of the theme colors.
-// The SVG is drawn inline: .icon in globals.css paints it with currentColor
-// and thickens its line on hover (the colors written in the Figma files are replaced).
-// Decorative (aria-hidden): an icon-only link gets its name from a .sr-only text next to it.
+/**
+ * Displays an icon of /public/Icons in one of the theme colors.
+ * The SVG is drawn inline: .icon in globals.css paints it with currentColor
+ * and thickens its line on hover (the colors written in the Figma files are replaced).
+ * Decorative (aria-hidden): an icon-only link gets its name from a .sr-only text next to it.
+ */
 export default function Icon({ name, color, width, height }: IconProps){
     const Svg: ComponentType<SVGProps<SVGSVGElement>> = ICONS[name]
     return (
