@@ -13,7 +13,7 @@ type MessageItemProps = {
 // - message of the host: on the left, white bubble with a grey-light border
 // - message of the user: on the right (flex-row-reverse), orange-dark bubble, white text
 // Mobile: text 14 px (20 px lines). Desktop (lg:): 11 px (15 px lines). Name/time: 11 px.
-// (Mockup: 10 px text, 8.5 / 7.5 px name/time on desktop / mobile. 11 px at least: Wave warns
+// (Mockup: 10 px text on desktop, name/time 8.5 px on mobile and 7.5 px on desktop. 11 px at least: Wave warns
 // about text of 10 px or less, "Very small text")
 export default function MessageItem({ author, picture, text, time, sentAt, mine }: MessageItemProps) {
     return (
