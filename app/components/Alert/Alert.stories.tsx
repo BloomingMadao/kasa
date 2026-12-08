@@ -36,3 +36,9 @@ export const Closable = meta.story({
 export const Info = meta.story({
     args: { message: "Votre session a expiré, reconnectez-vous", variant: "info" },
 })
+
+/** Success, after an action that worked (role="status"), with the cross */
+export const Success = meta.story({
+    name: "Succès",
+    args: { message: "Message envoyé", variant: "success", onClose: fn() },
+})

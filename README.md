@@ -45,6 +45,7 @@ Ce dépôt est le front-end, réalisé avec Next.js (App Router) pour un projet 
 - Un visiteur qui ouvre une page réservée est envoyé vers `/login`. Un utilisateur connecté qui ouvre `/login` ou `/signin` est envoyé vers `/homepage` (`proxy.ts`).
 - `/` redirige vers `/homepage`. Une adresse inconnue affiche la page 404 (un visiteur non connecté est d'abord envoyé vers `/login`, comme pour toute page réservée).
 - Les **favoris** et la **messagerie** sont enregistrés dans le navigateur (localStorage, une liste par compte) : le backend n'a pas de messagerie, et le backlog demande un stockage local des favoris.
+- La messagerie d'un nouveau compte est vide : on écrit à un hôte avec « Contacter l'hôte » sur la fiche d'un logement. En mode mock, elle commence avec 5 conversations de démonstration.
 - `/debug` est une page « bac à sable » pour essayer les composants avec `pnpm dev`. Elle ne fait pas partie du site : en production elle affiche la page 404, et elle n'est pas indexée (`robots.txt`).
 
 ## Technologies
@@ -165,7 +166,7 @@ Avec le backend local (`USE_MOCK=false`, `URL_API=http://localhost:8000`), les p
 
 ### Tests unitaires : `pnpm test`
 
-195 tests (Vitest, React Testing Library, jsdom). Chaque fichier de test est à côté du fichier qu'il teste (`Composant.test.tsx`, `actions.test.ts`…). Ils couvrent :
+209 tests (Vitest, React Testing Library, jsdom). Chaque fichier de test est à côté du fichier qu'il teste (`Composant.test.tsx`, `actions.test.ts`…). Ils couvrent :
 
 - les Server Actions (connexion, inscription, ajout d'un logement) et leurs messages d'erreur ;
 - les appels au backend (`api.ts`) : envoi du token, logement introuvable, backend arrêté, session expirée ;
@@ -175,7 +176,7 @@ Avec le backend local (`USE_MOCK=false`, `URL_API=http://localhost:8000`), les p
 
 ### Tests des stories : `pnpm test-storybook`
 
-Les 73 stories de Storybook sont lancées comme des tests, dans un vrai navigateur (Chromium, avec l'addon Vitest de Storybook). Chaque story doit s'afficher sans erreur, sa fonction `play` (les interactions) doit réussir, et axe ne doit trouver aucun problème d'accessibilité.
+Les 80 stories de Storybook sont lancées comme des tests, dans un vrai navigateur (Chromium, avec l'addon Vitest de Storybook). Chaque story doit s'afficher sans erreur, sa fonction `play` (les interactions) doit réussir, et axe ne doit trouver aucun problème d'accessibilité.
 
 La première fois, installez Chromium :
 
@@ -285,7 +286,7 @@ Online: the [site](https://kasa-zeta-nine.vercel.app) (front-end on Vercel) and 
 - **Log in / sign up** (`/login`, `/signin`): a new account is an owner account.
 - **Properties** (`/homepage`, `/property/[slug]`): list of properties, then the details of one property (pictures, description, amenities, categories, host and rating, contact the host).
 - **Add a property** (`/property/add`), with picture upload.
-- **Favorites** (`/favorites`) and **messaging** (`/messaging`): saved in the browser (localStorage, one list per account).
+- **Favorites** (`/favorites`) and **messaging** (`/messaging`): saved in the browser (localStorage, one list per account). A new account starts with an empty messaging: the user writes to a host with "Contacter l'hôte" on a property page. In mock mode, it starts with 5 demo conversations.
 - **About** (`/about`): the only page open to everyone. The other pages send visitors to `/login` (`proxy.ts`).
 
 ### Tech stack
@@ -332,11 +333,11 @@ Create a `.env` file there with `PORT=8000` and `JWT_SECRET=<your secret>`, then
 | `pnpm dev` | Development server |
 | `pnpm build` / `pnpm start` | Production build, then run it |
 | `pnpm lint` | ESLint |
-| `pnpm test` | Unit tests (195 tests) |
+| `pnpm test` | Unit tests (209 tests) |
 | `pnpm test:watch` | Unit tests, run again on every change |
 | `pnpm storybook` | Storybook on http://localhost:6006 |
 | `pnpm build-storybook` | Static Storybook in `storybook-static/` |
-| `pnpm test-storybook` | The 73 stories tested in Chromium: render, interactions and accessibility (axe). First run `pnpm exec playwright install chromium` |
+| `pnpm test-storybook` | The 80 stories tested in Chromium: render, interactions and accessibility (axe). First run `pnpm exec playwright install chromium` |
 
 ### Deployment
 

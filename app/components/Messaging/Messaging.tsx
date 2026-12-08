@@ -1,5 +1,6 @@
 "use client"
-import { Fragment, useEffect, useMemo, useRef } from "react"
+import { Fragment, useEffect, useMemo, useRef, useState } from "react"
+import Alert from "@/app/components/Alert/Alert"
 import Button from "@/app/components/Button/Button"
 import ConversationItem from "@/app/components/ConversationItem/ConversationItem"
 import MessageForm from "@/app/components/MessageForm/MessageForm"
@@ -16,6 +17,9 @@ import {
 } from "@/app/lib/messages"
 import { useConversations } from "@/app/lib/useConversations"
 
+/** "Message envoyé" disappears after 5 s (or with its cross) */
+export const SENT_ALERT_DURATION = 5000
+
 type MessagingProps = {
     /** The logged-in user (author of the red messages) */
     me: { id: number | null; name: string; picture: string | null }
@@ -31,6 +35,11 @@ type MessagingProps = {
      * conversation (saved only with its 1st message) would disappear from the list
      */
     propertyId: string | null
+    /**
+     * true in mock mode (USE_MOCK=true): an account with nothing saved yet starts with the
+     * demo conversations. false with the real backend: it starts with none
+     */
+    demo: boolean
 }
 
 /**
@@ -39,10 +48,12 @@ type MessagingProps = {
  *   Without ?c=, the most recent conversation is open. Except after "Contacter l’hôte"
  *   (?property= without ?c=): none, "Veuillez sélectionner une conversation" (not in the mockup).
  * - Mobile: the list alone, or the conversation alone when one is asked (?c=).
+ * - No conversation yet (new account, real backend): a text explains how to write to a host
+ *   (not in the mockup).
  * "use client": the conversations are in localStorage (useConversations).
  */
-export default function Messaging({ me, selectedId, newContact, propertyId }: MessagingProps) {
-    const { conversations, ready, sendMessage, markAsRead } = useConversations(me.id)
+export default function Messaging({ me, selectedId, newContact, propertyId, demo }: MessagingProps) {
+    const { conversations, ready, sendMessage, markAsRead } = useConversations(me.id, demo)
 
     // First contact with the host of ?property=: an empty conversation at the top of the list,
     // saved with its 1st message (none if there is already a conversation with this host)
@@ -89,6 +100,15 @@ export default function Messaging({ me, selectedId, newContact, propertyId }: Me
         if (list) list.scrollTop = list.scrollHeight
     }, [activeId, messageCount])
 
+    // Green "Message envoyé" after a sending (not in the mockup), under the messages of this
+    // conversation. key: each sending shows a new alert (announced again by screen readers)
+    const [sent, setSent] = useState<{ conversationId: string; key: number } | null>(null)
+    useEffect(() => {
+        if (!sent) return
+        const timer = setTimeout(() => setSent(null), SENT_ALERT_DURATION)
+        return () => clearTimeout(timer)
+    }, [sent])
+
     return (
         <div className="flex flex-1 bg-white lg:mx-auto lg:h-[814px] lg:w-full lg:max-w-[1059px] lg:flex-none lg:overflow-hidden lg:rounded-[10px] lg:shadow-[0px_4px_14px_3px_#0000000D]">
             {/* ---- List of the conversations (mobile: hidden when a conversation is shown) ---- */}
@@ -107,9 +127,13 @@ export default function Messaging({ me, selectedId, newContact, propertyId }: Me
                 </h1>
 
                 {/* Mobile: the whole width. Desktop: 8 px from the edges, scrolls if the list is long */}
+                {/* No conversation: how to start one (not in the mockup) */}
                 {ready &&
                     (listed.length === 0 ? (
-                        <p className="px-2.5 pt-5 text-grey-dark lg:px-5">Aucune conversation pour le moment.</p>
+                        <div className="flex flex-col gap-2 px-2.5 pt-5 text-grey-dark lg:px-5">
+                            <p>Aucune conversation pour le moment.</p>
+                            <p>{"Pour écrire à un hôte, ouvrez la page d’un logement et cliquez sur «\u00a0Contacter l’hôte\u00a0»."}</p>
+                        </div>
                     ) : (
                         <ul aria-label="Conversations" className="mt-[19px] flex flex-col gap-[7px] lg:mt-4 lg:overflow-y-auto lg:px-2 lg:pb-4">
                             {listed.map((conversation) => {
@@ -153,11 +177,12 @@ export default function Messaging({ me, selectedId, newContact, propertyId }: Me
                 </div>
 
                 {/* No conversation open (desktop, after "Contacter l’hôte"): the user chooses one.
-                    Same orange-light background as the messages, text centered (not in the mockup) */}
-                {ready && !active && listed.length > 0 && (
-                    <p className="flex flex-1 items-center justify-center bg-orange-light px-4 text-center text-grey-dark">
-                        Veuillez sélectionner une conversation
-                    </p>
+                    Same orange-light background as the messages, text centered (not in the mockup).
+                    No conversation at all: the background alone (the text is in the list) */}
+                {ready && !active && (
+                    <div className="flex flex-1 items-center justify-center bg-orange-light px-4 text-center text-grey-dark">
+                        {listed.length > 0 && <p>Veuillez sélectionner une conversation</p>}
+                    </div>
                 )}
 
                 {ready && active && (
@@ -201,7 +226,24 @@ export default function Messaging({ me, selectedId, newContact, propertyId }: Me
                             })}
                         </ol>
 
-                        <MessageForm onSend={(text) => sendMessage(active.contact, text)} />
+                        {/* Same orange-light background as the messages, same side margins */}
+                        {sent?.conversationId === active.id && (
+                            <div className="bg-orange-light px-2 pb-4 lg:px-[42px]">
+                                <Alert
+                                    key={sent.key}
+                                    variant="success"
+                                    message="Message envoyé"
+                                    onClose={() => setSent(null)}
+                                />
+                            </div>
+                        )}
+
+                        <MessageForm
+                            onSend={(text) => {
+                                sendMessage(active.contact, text)
+                                setSent({ conversationId: active.id, key: Date.now() })
+                            }}
+                        />
                     </>
                 )}
             </section>

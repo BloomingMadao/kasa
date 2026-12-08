@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { errorMessage, formatDate, formatPrice, NETWORK_ERROR_MESSAGE, propertyUrl } from "./utils"
+import { errorMessage, formatDate, formatPrice, galleryPictures, NETWORK_ERROR_MESSAGE, propertyUrl } from "./utils"
 
 // Unit tests of the small helpers of app/lib/utils.ts (French texts for the interface)
 
@@ -82,5 +82,25 @@ describe("propertyUrl", () => {
 
     it("caractères spéciaux encodés (le slug du backend n'en a pas, mais l'URL reste valide)", () => {
         expect(propertyUrl({ slug: "a b/c" })).toBe("/property/a%20b%2Fc")
+    })
+})
+
+describe("galleryPictures (photos de la fiche d'un logement)", () => {
+    it("logement ajouté avec le formulaire : la couverture (absente de pictures) passe en premier", () => {
+        expect(galleryPictures({ cover: "/uploads/cover.jpg", pictures: ["/uploads/a.jpg", "/uploads/b.png"] }))
+            .toEqual(["/uploads/cover.jpg", "/uploads/a.jpg", "/uploads/b.png"])
+    })
+
+    it("logement du seed : la couverture déjà dans pictures n'apparaît qu'une fois, en premier", () => {
+        expect(galleryPictures({ cover: "b.jpg", pictures: ["a.jpg", "b.jpg", "c.jpg"] }))
+            .toEqual(["b.jpg", "a.jpg", "c.jpg"])
+    })
+
+    it("sans couverture : les photos telles quelles", () => {
+        expect(galleryPictures({ cover: null, pictures: ["a.jpg"] })).toEqual(["a.jpg"])
+    })
+
+    it("sans photo du tout : une liste vide (le cadre gris de la galerie)", () => {
+        expect(galleryPictures({ cover: null })).toEqual([])
     })
 })

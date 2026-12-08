@@ -3,14 +3,15 @@ import { notFound } from "next/navigation"
 import Alert from "@/app/components/Alert/Alert"
 import Button from "@/app/components/Button/Button"
 import Collapse from "@/app/components/Collapse/Collapse"
+import FlashAlert from "@/app/components/FlashAlert/FlashAlert"
 import HostCard from "@/app/components/HostCard/HostCard"
 import Icon from "@/app/components/Icon/Icon"
 import JsonLd from "@/app/components/JsonLd/JsonLd"
 import PropertyGallery from "@/app/components/PropertyGallery/PropertyGallery"
 import Tag from "@/app/components/Tag/Tag"
-import { getPropertyBySlug } from "@/app/lib/api"
+import { getCurrentUser, getPropertyBySlug } from "@/app/lib/api"
 import { propertyJsonLd } from "@/app/lib/structured-data"
-import { formatPrice } from "@/app/lib/utils"
+import { formatPrice, galleryPictures } from "@/app/lib/utils"
 
 // URL of the page: /property/<slug>, e.g. /property/appartement-cosy (see propertyUrl in lib/utils.ts)
 
@@ -47,9 +48,11 @@ export async function generateMetadata({ params }: PageProps<"/property/[slug]">
  * Page of a property (/property/`<slug>`): gallery, title, location, tags, host card,
  * description and equipments, with its JSON-LD (Product) for search engines.
  * Unknown slug: notFound() (404 page).
+ * ?added=1: the property has just been added (createPropertyAction): green message.
  */
-export default async function PropertyDetailPage({ params }: PageProps<"/property/[slug]">) {
+export default async function PropertyDetailPage({ params, searchParams }: PageProps<"/property/[slug]">) {
     const { slug } = await params
+    const { added } = await searchParams
     const response = await getPropertyBySlug(slug)
 
     if (!response.success) {
@@ -69,6 +72,9 @@ export default async function PropertyDetailPage({ params }: PageProps<"/propert
     const property = response.data
     const equipments = property.equipments ?? []
     const tags = property.tags ?? []
+    // The logged-in user is the host (e.g. a property they added): no "Contacter l’hôte" (HostCard)
+    const user = await getCurrentUser()
+    const isHost = user !== null && property.host?.id === user.id
 
     return (
         // Mockup: 970 px wide on desktop (+ 16 px on each side on small screens).
@@ -90,11 +96,19 @@ export default async function PropertyDetailPage({ params }: PageProps<"/propert
                 </Button>
             </div>
 
+            {/* Just added (?added=1): green message with a cross, not in the mockup.
+                FlashAlert removes ?added=1 from the address: a reload doesn't show it again */}
+            {added === "1" && (
+                <FlashAlert message="Votre logement a bien été ajouté" param="added" className="mt-2.5 lg:mt-[23px]" />
+            )}
+
             {/* Mobile: photos, details, host, one under the other, 10 px apart.
                 Desktop: 2 columns (616 px + 344 px, 10 px apart), 23 px under the line:
                 photos then details on the left, host on the right (top of the 1st row) */}
             <div className="mt-2.5 flex flex-col gap-2.5 lg:mt-[23px] lg:grid lg:grid-cols-[616px_344px] lg:items-start lg:gap-x-2.5 lg:gap-y-6">
-                <PropertyGallery pictures={property.pictures ?? []} title={property.title} />
+                {/* galleryPictures: the cover first (a property added with the form only has it in
+                    "cover", not in "pictures": see lib/utils.ts) */}
+                <PropertyGallery pictures={galleryPictures(property)} title={property.title} />
 
                 {/* Details card: white, 1 px grey-light border, 10 px corners.
                     Text 24 px from the left and right edges, like in Figma (where the border is
@@ -155,6 +169,7 @@ export default async function PropertyDetailPage({ params }: PageProps<"/propert
                     propertyId={property.id}
                     host={property.host}
                     rating={property.rating_avg}
+                    isHost={isHost}
                     className="w-full max-w-[345px] lg:col-start-2 lg:row-start-1 lg:max-w-none"
                 />
             </div>

@@ -11,17 +11,23 @@ type HostCardProps = {
     host?: PropertyHost
     /** Average rating of the property (0 = no rating: the badge is hidden) */
     rating?: number
+    /**
+     * true when the logged-in user is the host of this property (e.g. a property they added):
+     * no contact buttons, nobody writes to themselves
+     */
+    isHost?: boolean
     /** Extra classes on the card */
     className?: string
 }
 
 /**
- * "Votre hôte" card of the property page: photo, name, rating and the 2 contact buttons.
+ * "Votre hôte" card of the property page: photo, name, rating and the 2 contact buttons
+ * (a short text instead when the logged-in user is the host).
  * Mockup: white, 1 px grey-light border, 10 px corners, content 24 px from the edges
  * (1 px border + 23 px: in Figma the border is drawn inside the card).
  * 22 px on top: the title's text is 28 px under the top edge, like in Figma.
  */
-export default function HostCard({ propertyId, host, rating = 0, className = "" }: HostCardProps) {
+export default function HostCard({ propertyId, host, rating = 0, isHost = false, className = "" }: HostCardProps) {
     return (
         <section className={`rounded-[10px] border border-grey-light bg-white px-[23px] pt-[22px] pb-6 ${className}`}>
             <h2 className="text-[16px] leading-6 font-medium">Votre hôte</h2>
@@ -53,18 +59,24 @@ export default function HostCard({ propertyId, host, rating = 0, className = "" 
                   open (the user chooses it)
                 - "Envoyer un message": the messaging page with the conversation with the host open
                   (created with the 1st message if there is none yet)
-                Host without id (unknown): both only open the messaging page */}
-            <div className="mt-6 flex flex-col gap-2">
-                <Button href={`/messaging?property=${propertyId}`} className="w-full">
-                    Contacter l’hôte
-                </Button>
-                <Button
-                    href={`/messaging?property=${propertyId}${host?.id !== undefined ? `&c=${conversationId(host.id)}` : ""}`}
-                    className="w-full"
-                >
-                    Envoyer un message
-                </Button>
-            </div>
+                Host without id (unknown): both only open the messaging page.
+                The logged-in user is the host (isHost): a short grey text instead of the buttons
+                (a conversation with yourself makes no sense) */}
+            {isHost ? (
+                <p className="mt-6 leading-5 text-grey-dark">Vous êtes l’hôte de ce logement.</p>
+            ) : (
+                <div className="mt-6 flex flex-col gap-2">
+                    <Button href={`/messaging?property=${propertyId}`} className="w-full">
+                        Contacter l’hôte
+                    </Button>
+                    <Button
+                        href={`/messaging?property=${propertyId}${host?.id !== undefined ? `&c=${conversationId(host.id)}` : ""}`}
+                        className="w-full"
+                    >
+                        Envoyer un message
+                    </Button>
+                </div>
+            )}
         </section>
     )
 }

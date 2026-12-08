@@ -312,9 +312,10 @@ export async function createPropertyAction(
   }
 
   // 7. Success: the pages that display properties will need to re-render,
-  //    then go to the page of the new property (the API returns it, with its slug)
+  //    then go to the page of the new property (the API returns it, with its slug).
+  //    ?added=1: the page shows "Votre logement a bien été ajouté" (FlashAlert)
   revalidatePath("/", "layout");
-  redirect(propertyUrl(response.data));
+  redirect(`${propertyUrl(response.data)}?added=1`);
 }
 
 /** What the rating action returns to the form (success OR error) */

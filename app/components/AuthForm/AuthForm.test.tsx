@@ -139,8 +139,36 @@ describe("AuthForm en inscription", () => {
         expect(screen.getByRole("button", { name: "S’inscrire" })).toBeInTheDocument()
     })
 
-    it("tant qu'un champ obligatoire est vide, le navigateur bloque l'envoi", async () => {
+    it("email invalide : pas de blocage du navigateur, l'erreur de registerAction dans l'Alert", async () => {
         const user = userEvent.setup()
+        registerAction.mockResolvedValue(
+            errorState(
+                "Données d'inscription invalides",
+                { lastname: "Dupont", firstname: "Marie", email: "marie", terms: "on" },
+                ["L'email n'est pas valide"]
+            )
+        )
+        render(<AuthForm />)
+
+        await user.type(screen.getByLabelText("Nom"), "Dupont")
+        await user.type(screen.getByLabelText("Prénom"), "Marie")
+        await user.type(screen.getByLabelText("Adresse email"), "marie")
+        await user.type(screen.getByLabelText("Mot de passe"), "123456")
+        await user.click(screen.getByRole("checkbox", { name: /conditions générales d’utilisation/ }))
+        await user.click(screen.getByRole("button", { name: "S’inscrire" }))
+
+        // noValidate: the form is sent, the server checks the email
+        expect(registerAction).toHaveBeenCalledTimes(1)
+        expect((registerAction.mock.calls[0][1] as FormData).get("email")).toBe("marie")
+        const alert = await screen.findByRole("alert")
+        expect(alert).toHaveTextContent("Données d'inscription invalides")
+        expect(alert).toHaveTextContent("L'email n'est pas valide")
+        expect(screen.getByLabelText("Adresse email")).toHaveValue("marie")
+    })
+
+    it("conditions non cochées : le formulaire part aussi, registerAction renvoie l'erreur", async () => {
+        const user = userEvent.setup()
+        registerAction.mockResolvedValue(undefined)
         render(<AuthForm />)
 
         // Everything is filled, except the box of the terms of use
@@ -150,7 +178,8 @@ describe("AuthForm en inscription", () => {
         await user.type(screen.getByLabelText("Mot de passe"), "123456")
         await user.click(screen.getByRole("button", { name: "S’inscrire" }))
 
-        expect(registerAction).not.toHaveBeenCalled()
+        expect(registerAction).toHaveBeenCalledTimes(1)
+        expect((registerAction.mock.calls[0][1] as FormData).get("terms")).toBeNull()
     })
 
     it("envoie les champs à registerAction (pas à loginAction)", async () => {

@@ -1,8 +1,9 @@
 // ============================================================================
 //  MESSAGES: types, demo conversations and date helpers of the messaging page.
 //  The backend has no messaging (backlog: "Nécessité de modifier le back-end"):
-//  the conversations are saved in localStorage (see useConversations.ts),
-//  starting with the demo conversations below.
+//  the conversations are saved in localStorage (see useConversations.ts).
+//  In mock mode, a new account starts with the demo conversations below;
+//  with the real backend, with none (the user writes to a host with "Contacter l’hôte").
 //  \u00a0 in the texts: non-breaking space before ? ! : (French typography: never alone on a line)
 // ============================================================================
 

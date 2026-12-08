@@ -18,6 +18,9 @@ export const metadata: Metadata = {
 export default async function MessagingPage({ searchParams }: PageProps<"/messaging">) {
     const { c, property } = await searchParams
     const user = await getCurrentUser()
+    // Mock mode (USE_MOCK=true, as in lib/api.ts): a new account starts with demo conversations.
+    // Real backend: with none (it has no messaging: the user starts them with "Contacter l’hôte")
+    const demo = process.env.USE_MOCK?.trim() === "true"
 
     // Host of the property (name and photo), for a conversation that doesn't exist yet
     let newContact: Contact | null = null
@@ -25,7 +28,8 @@ export default async function MessagingPage({ searchParams }: PageProps<"/messag
     if (typeof property === "string") {
         const response = await getProperty(property)
         const host = response.success ? response.data.host : undefined
-        if (host?.id !== undefined) {
+        // Not when the user is the host of this property: no conversation with yourself
+        if (host?.id !== undefined && host.id !== user?.id) {
             newContact = { id: host.id, name: host.name ?? "Hôte", picture: host.picture ?? null }
             propertyId = property
         }
@@ -40,6 +44,7 @@ export default async function MessagingPage({ searchParams }: PageProps<"/messag
                 selectedId={typeof c === "string" ? c : null}
                 newContact={newContact}
                 propertyId={propertyId}
+                demo={demo}
             />
         </main>
     )

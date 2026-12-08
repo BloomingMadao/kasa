@@ -7,7 +7,7 @@
  * ============================================================================
  */
 
-import type { Property, Role } from "./types";
+import type { Property, PropertyDetail, Role } from "./types";
 
 // ----------------------------------------------------------------------------
 // Error messages
@@ -161,4 +161,21 @@ export function formatDate(date: string | null | undefined): string {
  */
 export function propertyUrl(property: Pick<Property, "slug">): string {
   return `/property/${encodeURIComponent(property.slug)}`;
+}
+
+/**
+ * Photos of the gallery of a property page: the cover first, then the other pictures.
+ * The 20 properties of the backend's seed have their cover in `pictures` (data/properties.json),
+ * but a property added with the form only has its "Image du logement" there: the backend
+ * keeps the "Image de couverture" in `cover` only. Without this, the cover chosen by the host
+ * would be on the card of the homepage but never on the page of the property.
+ * The cover is never shown twice (it is removed from the other pictures).
+ *
+ * @param property - the property (its cover and its pictures)
+ * @returns the URLs of the photos, the cover first
+ */
+export function galleryPictures(property: Pick<PropertyDetail, "cover" | "pictures">): string[] {
+  const pictures = property.pictures ?? [];
+  if (!property.cover) return pictures;
+  return [property.cover, ...pictures.filter((url) => url !== property.cover)];
 }

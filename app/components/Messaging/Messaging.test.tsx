@@ -1,13 +1,14 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { ComponentProps } from "react"
-import { render, screen, within } from "@testing-library/react"
+import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { Conversation } from "@/app/lib/messages"
-import Messaging from "./Messaging"
+import Messaging, { SENT_ALERT_DURATION } from "./Messaging"
 
 // Unit tests of the messaging page (backlog: "Messagerie").
 // The conversations are saved in localStorage (one list per account): vitest.setup.ts
-// empties it after each test, so every test starts with the demo conversations.
+// empties it after each test. renderMessaging is in mock mode (demo: true), so a test starts
+// with the demo conversations; the tests "vrai backend" use demo: false (no conversation).
 
 const ME = { id: 12, name: "Alice Martin", picture: null }
 // A host with no conversation yet (the one of a property opened with "Contacter l'hôte")
@@ -25,7 +26,7 @@ function setScreen(desktop: boolean) {
 }
 
 function renderMessaging(props: Partial<ComponentProps<typeof Messaging>> = {}) {
-    return render(<Messaging me={ME} selectedId={null} newContact={null} propertyId={null} {...props} />)
+    return render(<Messaging me={ME} selectedId={null} newContact={null} propertyId={null} demo {...props} />)
 }
 
 /** The links of the list of conversations, the first one at the top */
@@ -50,6 +51,7 @@ function saved(key = KEY): Conversation[] | null {
 }
 
 beforeEach(() => setScreen(true))
+afterEach(() => vi.useRealTimers())
 
 describe("Messaging (page Messagerie)", () => {
     it("premier passage : les 5 conversations de démo, la plus récente en haut et ouverte (ordinateur)", () => {
@@ -104,6 +106,32 @@ describe("Messaging (page Messagerie)", () => {
         expect(conversationLinks()[0]).toHaveTextContent("Bonjour Adrien")
         const adrien = saved()?.find((conversation) => conversation.id === "host-7")
         expect(adrien?.messages.at(-1)).toMatchObject({ fromMe: true, text: "Bonjour Adrien" })
+    })
+
+    it("après l'envoi : « Message envoyé » en vert (role status), fermé par sa croix", async () => {
+        const user = userEvent.setup()
+        renderMessaging({ selectedId: "host-7" })
+        expect(screen.queryByText("Message envoyé")).not.toBeInTheDocument()
+
+        await user.type(within(openConversation()).getByRole("textbox", { name: "Votre message" }), "Bonjour{Enter}")
+
+        const alert = within(openConversation()).getByRole("status")
+        expect(alert).toHaveTextContent("Message envoyé")
+        expect(alert).toHaveClass("alert-success")
+        await user.click(within(alert).getByRole("button", { name: "Fermer l'alerte" }))
+        expect(screen.queryByText("Message envoyé")).not.toBeInTheDocument()
+    })
+
+    it("« Message envoyé » disparaît tout seul après 5 secondes", async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true })
+        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+        renderMessaging({ selectedId: "host-7" })
+
+        await user.type(within(openConversation()).getByRole("textbox", { name: "Votre message" }), "Bonjour{Enter}")
+        expect(screen.getByText("Message envoyé")).toBeInTheDocument()
+
+        act(() => vi.advanceTimersByTime(SENT_ALERT_DURATION))
+        expect(screen.queryByText("Message envoyé")).not.toBeInTheDocument()
     })
 
     it("« Contacter l'hôte » : l'hôte ajouté en haut de la liste, aucune conversation ouverte", () => {
@@ -184,6 +212,37 @@ describe("Messaging (page Messagerie)", () => {
 
         renderMessaging({ me: { ...ME, id: 13 } })
         expect(screen.getByText("Aucune conversation pour le moment.")).toBeInTheDocument()
+    })
+
+    it("vrai backend, nouveau compte : aucune conversation (pas de démo), et comment en commencer une", () => {
+        renderMessaging({ demo: false })
+
+        expect(screen.queryByRole("list", { name: "Conversations" })).not.toBeInTheDocument()
+        expect(screen.getByText("Aucune conversation pour le moment.")).toBeInTheDocument()
+        // textContent: getByText would turn the non-breaking spaces into plain spaces
+        expect(screen.getByText(/^Pour écrire à un hôte/).textContent).toBe(
+            "Pour écrire à un hôte, ouvrez la page d’un logement et cliquez sur «\u00a0Contacter l’hôte\u00a0»."
+        )
+        // Desktop: nothing open, and no "Veuillez sélectionner" (there is nothing to choose)
+        expect(openConversation()).toHaveAccessibleName("Conversation")
+        expect(screen.queryByText("Veuillez sélectionner une conversation")).not.toBeInTheDocument()
+        expect(saved()).toBeNull()
+    })
+
+    it("vrai backend, « Contacter l'hôte » : l'hôte seul dans la liste, enregistré à son 1er message", async () => {
+        const user = userEvent.setup()
+        const { unmount } = renderMessaging({ demo: false, newContact: SOPHIE, propertyId: "c67ab8a7" })
+
+        expect(conversationLinks()).toHaveLength(1)
+        expect(conversationLinks()[0]).toHaveTextContent("Sophie Durand")
+        expect(within(openConversation()).getByText("Veuillez sélectionner une conversation")).toBeInTheDocument()
+        unmount()
+
+        // "Envoyer un message": the conversation open, saved alone (no demo conversation with it)
+        renderMessaging({ demo: false, newContact: SOPHIE, propertyId: "c67ab8a7", selectedId: "host-13" })
+        await user.type(within(openConversation()).getByRole("textbox", { name: "Votre message" }), "Bonjour{Enter}")
+
+        expect(saved()?.map((conversation) => conversation.id)).toEqual(["host-13"])
     })
 
     it("données illisibles dans le localStorage : une liste vide, sans planter", () => {

@@ -18,4 +18,12 @@ describe("HostCard (votre hôte)", () => {
         expect(screen.getByText("Hôte inconnu")).toBeInTheDocument()
         expect(screen.getByRole("link", { name: "Envoyer un message" })).toHaveAttribute("href", "/messaging?property=c67ab8a7")
     })
+
+    it("l'utilisateur connecté est l'hôte : pas de bouton de contact, un texte à la place", () => {
+        render(<HostCard propertyId="c67ab8a7" host={{ id: 13, name: "Léa Propriétaire", picture: null }} isHost />)
+
+        expect(screen.getByText("Vous êtes l’hôte de ce logement.")).toBeInTheDocument()
+        expect(screen.queryByRole("link", { name: "Contacter l’hôte" })).not.toBeInTheDocument()
+        expect(screen.queryByRole("link", { name: "Envoyer un message" })).not.toBeInTheDocument()
+    })
 })
