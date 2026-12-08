@@ -60,6 +60,11 @@ const CONTEXT_MESSAGES = {
     403: "Seuls les propriétaires peuvent envoyer des images",
     404: "Ce logement n'existe pas ou plus",
   },
+  // PATCH /api/users/:id: the photo of the account ("Photo de profil" of the property form)
+  profile: {
+    403: "Vous ne pouvez modifier que votre propre profil",
+    404: "Votre compte n'existe plus : reconnectez-vous",
+  },
 } satisfies Record<string, Record<number, string>>;
 
 /** Where the error happened, to choose the message: "login", "property", "upload"… */

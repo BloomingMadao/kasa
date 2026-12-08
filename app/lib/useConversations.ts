@@ -28,18 +28,18 @@ function parseConversations(raw: string | null, demo: boolean): Conversation[] {
 
 /**
  * Conversations of the logged-in user, saved in localStorage (one list per account:
- * "kasa-messages-12" for the user 12).
+ * "kasa-messages-<key of the account>", see accountStorageId in app/lib/api.ts).
  * - conversations: the most recent first
  * - ready: false on the server and during hydration (localStorage not read yet)
  * - sendMessage(contact, text): adds a message (and creates the conversation the 1st time)
  * - markAsRead(id): the conversation is no longer "unread"
  *
- * @param userId - id of the logged-in user (null: nothing is saved)
+ * @param userId - key of the logged-in account, accountStorageId(user) (null: nothing is saved)
  * @param demo - true in mock mode: an account with nothing saved yet gets the demo conversations.
  *   false with the real backend: it starts with none
  * @returns conversations, ready, sendMessage and markAsRead
  */
-export function useConversations(userId: number | null, demo: boolean) {
+export function useConversations(userId: number | string | null, demo: boolean) {
     const [raw, setRaw] = useStoredValue(userId === null ? "kasa-messages" : `kasa-messages-${userId}`)
 
     const conversations = useMemo(

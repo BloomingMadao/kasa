@@ -125,20 +125,21 @@ export default function ImageField({ label, name, purpose, max = 1, chooseLabel,
         if (max === 1) items.forEach(free)
         setItems((current) => (max === 1 ? added : [...current, ...added]))
 
-        // Sent to the server: its URL is kept, or the image is removed with a message
-        await Promise.all(
-            accepted.map(async (file, index) => {
-                const item = added[index]
-                const result = await sendImage(file, purpose)
-                if ("url" in result) {
-                    setItems((current) => current.map((other) => (other.key === item.key ? { ...other, url: result.url } : other)))
-                } else {
-                    free(item)
-                    setItems((current) => current.filter((other) => other.key !== item.key))
-                    setErrors((current) => [...current, `«\u00a0${file.name}\u00a0» n’a pas pu être envoyée\u00a0: ${result.error}`])
-                }
-            })
-        )
+        // Sent to the server ONE AFTER THE OTHER, in the order chosen: the backend names each file
+        // with the time it arrives ("1796741216853-….jpg") and returns the photos of a property
+        // sorted by this name. Sent all at once, the first one to arrive came first in the gallery,
+        // whatever the order chosen. Its URL is kept, or the image is removed with a message
+        for (const [index, file] of accepted.entries()) {
+            const item = added[index]
+            const result = await sendImage(file, purpose)
+            if ("url" in result) {
+                setItems((current) => current.map((other) => (other.key === item.key ? { ...other, url: result.url } : other)))
+            } else {
+                free(item)
+                setItems((current) => current.filter((other) => other.key !== item.key))
+                setErrors((current) => [...current, `«\u00a0${file.name}\u00a0» n’a pas pu être envoyée\u00a0: ${result.error}`])
+            }
+        }
     }
 
     // Several images: a list (screen readers say how many there are)

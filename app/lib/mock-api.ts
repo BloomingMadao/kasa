@@ -29,6 +29,7 @@ import type {
   PropertyDetail,
   RegisterBody,
   Role,
+  UpdateUserBody,
   UploadData,
   UploadPurpose,
 } from "./types";
@@ -198,6 +199,51 @@ export async function login(body: LoginBody): Promise<ApiResponse<AuthData>> {
     return fail(401, "invalid credentials", "login");
   }
   return ok({ token: signToken(user), user: toAuthUser(user) });
+}
+
+// ============================================================================
+//  USERS  (/api/users/...)
+// ============================================================================
+
+/** GET /api/users/:id (the account itself, or an admin). Like the backend: no email in the answer.
+ *  In mock mode too, an account can disappear: the accounts created with /signin are lost
+ *  when the server restarts, while their token (cookie) stays valid */
+export async function getUser(token: string | undefined, userId: number): Promise<ApiResponse<AuthUser>> {
+  await wait();
+  const caller = authenticate(token);
+  if (isError(caller)) return caller;
+  if (caller.role !== "admin" && caller.id !== Number(userId)) return fail(403, "forbidden", "profile");
+  const user = findUser(userId);
+  if (!user) return fail(404, "User not found", "profile");
+  const { id, name, picture, role } = user;
+  return ok({ id, name, picture, role });
+}
+
+/** PATCH /api/users/:id (the account itself, or an admin).
+ *  Like the backend: only name and picture here (the role is not used by the site),
+ *  and the answer has no email ({ id, name, picture, role }) */
+export async function updateUser(
+  token: string | undefined,
+  userId: number,
+  body: UpdateUserBody
+): Promise<ApiResponse<AuthUser>> {
+  await wait();
+  const caller = authenticate(token);
+  if (isError(caller)) return caller;
+  if (caller.role !== "admin" && caller.id !== Number(userId)) return fail(403, "forbidden", "profile");
+
+  const changes = Object.fromEntries(
+    Object.entries(body).filter(([key]) => key === "name" || key === "picture")
+  ) as UpdateUserBody;
+  if (Object.keys(changes).length === 0) return fail(400, "No fields to update", "profile");
+
+  const user = findUser(userId);
+  if (!user) return fail(404, "User not found", "profile");
+  if (changes.name !== undefined) user.name = changes.name;
+  if (changes.picture !== undefined) user.picture = changes.picture;
+
+  const { id, name, picture, role } = user;
+  return ok({ id, name, picture, role });
 }
 
 // ============================================================================

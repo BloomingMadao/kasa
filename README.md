@@ -44,7 +44,10 @@ Ce dépôt est le front-end, réalisé avec Next.js (App Router) pour un projet 
 
 - Un visiteur qui ouvre une page réservée est envoyé vers `/login`. Un utilisateur connecté qui ouvre `/login` ou `/signin` est envoyé vers `/homepage` (`proxy.ts`).
 - `/` redirige vers `/homepage`. Une adresse inconnue affiche la page 404 (un visiteur non connecté est d'abord envoyé vers `/login`, comme pour toute page réservée).
-- Les **favoris** et la **messagerie** sont enregistrés dans le navigateur (localStorage, une liste par compte) : le backend n'a pas de messagerie, et le backlog demande un stockage local des favoris.
+- Les **favoris** et la **messagerie** sont enregistrés dans le navigateur (localStorage, une liste par compte) : le backend n'a pas de messagerie, et le backlog demande un stockage local des favoris. La clé de chaque compte est une empreinte de son email (`accountStorageId` dans `app/lib/api.ts`), pas son id : le backend sur Render redonne les mêmes ids après chaque remise à zéro de sa base, et un nouveau compte retrouvait les favoris et les messages d'un ancien.
+- Ajout d'un logement : si le « Nom de l'hôte » est celui du compte, le compte est l'hôte du logement. Une nouvelle « Photo de profil » devient alors la photo du compte (`PATCH /api/users/:id`). Avec un autre nom, le backend retrouve ou crée cet hôte.
+- Les photos d'un logement sont envoyées une par une, dans l'ordre choisi : le backend les renvoie triées par heure d'arrivée.
+- Avant d'ajouter un logement (page et formulaire), le site vérifie que le compte de la session existe encore dans le backend (`ensureSessionAccount`, `GET /api/users/:id`). Après une remise à zéro de la base de Render, le cookie reste valide : sans cette vérification, l'ajout échouait toujours (« Une erreur est survenue »), ou le logement partait au nouveau compte qui a reçu le même id. Le visiteur est renvoyé vers la connexion (« Votre session a expiré »).
 - La messagerie d'un nouveau compte est vide : on écrit à un hôte avec « Contacter l'hôte » sur la fiche d'un logement. En mode mock, elle commence avec 5 conversations de démonstration.
 - `/debug` est une page « bac à sable » pour essayer les composants avec `pnpm dev`. Elle ne fait pas partie du site : en production elle affiche la page 404, et elle n'est pas indexée (`robots.txt`).
 
@@ -166,7 +169,7 @@ Avec le backend local (`USE_MOCK=false`, `URL_API=http://localhost:8000`), les p
 
 ### Tests unitaires : `pnpm test`
 
-204 tests (Vitest, React Testing Library, jsdom). Chaque fichier de test est à côté du fichier qu'il teste (`Composant.test.tsx`, `actions.test.ts`…). Ils couvrent :
+220 tests (Vitest, React Testing Library, jsdom). Chaque fichier de test est à côté du fichier qu'il teste (`Composant.test.tsx`, `actions.test.ts`…). Ils couvrent :
 
 - les Server Actions (connexion, inscription, ajout d'un logement) et leurs messages d'erreur ;
 - les appels au backend (`api.ts`) : envoi du token, logement introuvable, backend arrêté, session expirée ;
@@ -286,7 +289,7 @@ Online: the [site](https://kasa-zeta-nine.vercel.app) (front-end on Vercel) and 
 - **Log in / sign up** (`/login`, `/signin`): a new account is an owner account.
 - **Properties** (`/homepage`, `/property/[slug]`): list of properties, then the details of one property (pictures, description, amenities, categories, host and rating, contact the host).
 - **Add a property** (`/property/add`), with picture upload.
-- **Favorites** (`/favorites`) and **messaging** (`/messaging`): saved in the browser (localStorage, one list per account). A new account starts with an empty messaging: the user writes to a host with "Contacter l'hôte" on a property page. In mock mode, it starts with 5 demo conversations.
+- **Favorites** (`/favorites`) and **messaging** (`/messaging`): saved in the browser (localStorage, one list per account, keyed by a hash of the account's email: the Render backend gives the same ids again after each reset of its database). A new account starts with an empty messaging: the user writes to a host with "Contacter l'hôte" on a property page. In mock mode, it starts with 5 demo conversations.
 - **About** (`/about`): the only page open to everyone. The other pages send visitors to `/login` (`proxy.ts`).
 
 ### Tech stack
@@ -333,7 +336,7 @@ Create a `.env` file there with `PORT=8000` and `JWT_SECRET=<your secret>`, then
 | `pnpm dev` | Development server |
 | `pnpm build` / `pnpm start` | Production build, then run it |
 | `pnpm lint` | ESLint |
-| `pnpm test` | Unit tests (204 tests) |
+| `pnpm test` | Unit tests (220 tests) |
 | `pnpm test:watch` | Unit tests, run again on every change |
 | `pnpm storybook` | Storybook on http://localhost:6006 |
 | `pnpm build-storybook` | Static Storybook in `storybook-static/` |

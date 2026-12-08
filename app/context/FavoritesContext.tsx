@@ -29,10 +29,10 @@ const FavoritesContext = createContext<FavoritesContextValue | null>(null)
 // ----------------------------------------------------------------------------
 
 /**
- * Key of the list in localStorage: one list per account ("kasa-favorites-12" for the user 12),
- * so 2 accounts on the same browser don't share their favorites
+ * Key of the list in localStorage: one list per account ("kasa-favorites-<key of the account>",
+ * see accountStorageId in app/lib/api.ts), so 2 accounts on the same browser don't share their favorites
  */
-function storageKey(userId: number | null) {
+function storageKey(userId: number | string | null) {
     return userId === null ? "kasa-favorites" : `kasa-favorites-${userId}`
 }
 
@@ -87,8 +87,12 @@ function writeIds(key: string, ids: string[]) {
 // ----------------------------------------------------------------------------
 
 type FavoritesProviderProps = {
-    /** Id of the logged-in user (null: not logged in) */
-    userId: number | null
+    /**
+     * Key of the logged-in account in localStorage (null: not logged in).
+     * The pages give accountStorageId(user) (app/lib/api.ts): a hash of the email, not the id,
+     * which the backend on Render can give again to a new account after a reset of its database
+     */
+    userId: number | string | null
     /** The components that can read and change the favorites */
     children: ReactNode
 }

@@ -168,6 +168,31 @@ describe("ImageField (images du formulaire)", () => {
         expect(screen.queryByRole("button", { name: "+Ajouter une image" })).not.toBeInTheDocument()
     })
 
+    it("plusieurs images : envoyées une par une, dans l'ordre choisi (le backend les trie par heure d'arrivée)", async () => {
+        const user = userEvent.setup()
+        // The server answers the 1st image last: sent all at once, b.jpg would arrive first
+        const pending: Array<() => void> = []
+        const received: string[] = []
+        fetchMock.mockImplementation(
+            (_url: string, options: RequestInit) =>
+                new Promise((resolve) => {
+                    const name = ((options.body as FormData).get("file") as File).name
+                    received.push(name)
+                    pending.push(() => resolve(answer(201, { url: `/uploads/${name}` })))
+                })
+        )
+        renderGallery(3)
+
+        await user.upload(fileInput("Image du logement"), [image("a.jpg"), image("b.jpg")])
+
+        // Only a.jpg is being sent: b.jpg waits for its answer
+        await waitFor(() => expect(received).toEqual(["a.jpg"]))
+        pending.shift()!()
+        await waitFor(() => expect(received).toEqual(["a.jpg", "b.jpg"]))
+        pending.shift()!()
+        await waitFor(() => expect(sentUrls("pictures")).toEqual(["/uploads/a.jpg", "/uploads/b.jpg"]))
+    })
+
     it("« × » retire l'image ; « +Ajouter une image » ouvre le choix de fichier", async () => {
         const user = userEvent.setup()
         fetchMock.mockReturnValue(answer(201, { url: "/uploads/a.jpg" }))

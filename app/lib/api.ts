@@ -16,11 +16,13 @@
  * ============================================================================
  */
 
+import { createHash } from "node:crypto";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import * as mock from "./mock-api";
 import type {
+  ApiError,
   ApiResponse,
   AuthData,
   AuthUser,
@@ -29,6 +31,7 @@ import type {
   Property,
   PropertyDetail,
   RegisterBody,
+  UpdateUserBody,
   UploadData,
   UploadPurpose,
 } from "./types";
@@ -58,7 +61,7 @@ async function getToken(): Promise<string | undefined> {
 async function request<T>(
   path: string,
   context?: ErrorContext,
-  method: "GET" | "POST" = "GET",
+  method: "GET" | "POST" | "PATCH" = "GET",
   body?: unknown
 ): Promise<ApiResponse<T>> {
   const token = await getToken();
@@ -193,6 +196,75 @@ export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
     return null;
   }
 });
+
+/**
+ * Key of the account in localStorage, for its favorites and its messages
+ * ("kasa-favorites-<key>", "kasa-messages-<key>"): a hash of its email.
+ * Not its id: the free backend on Render loses its database when it sleeps, and the ids start
+ * again at 13. A new account then got the id of an old one, and found its favorites and
+ * messages in the same browser. The email is unique in the database: the same email is the
+ * same person. Hashed: the email itself isn't written in localStorage.
+ * No email (should not happen for an account that can log in): its id, as before.
+ *
+ * @param user - the logged-in user (see getCurrentUser)
+ * @returns 16 hexadecimal characters, e.g. "3f2a9c0d81b4e7a6" (or the id, e.g. "13")
+ */
+export function accountStorageId(user: Pick<AuthUser, "id" | "email">): string {
+  const email = user.email?.trim().toLowerCase();
+  if (!email) return String(user.id);
+  return createHash("sha256").update(email).digest("hex").slice(0, 16);
+}
+
+// ============================================================================
+//  USERS
+// ============================================================================
+
+/**
+ * An account (the account itself, or an admin) — GET /api/users/:id
+ *
+ * @param userId - id of the account
+ * @returns the user WITHOUT its email ({ id, name, picture, role }), or the error (404: no longer exists)
+ */
+export async function getUser(userId: number): Promise<ApiResponse<AuthUser>> {
+  if (USE_MOCK) return fromMock(mock.getUser(await getToken(), userId));
+  const response = await request<AuthUser>(`/api/users/${encodeURIComponent(userId)}`, "profile");
+  return mapData(response, withUserImage);
+}
+
+/**
+ * Checks that the account of the session still exists in the backend, before saving something
+ * in its name. The free backend on Render empties its database when it sleeps, but the token
+ * stays valid (same JWT_SECRET): the user still looks logged in, with an id that no longer
+ * exists (adding a property then always failed: "Une erreur est survenue"), or that a NEW
+ * account got (the property would have gone to this other person).
+ * Gone, or another name under this id: back to the login page with ?expired=1, like a refused
+ * token (see checkSession). redirect() works by throwing: it must stay outside any try / catch.
+ *
+ * @param user - the logged-in user (see getCurrentUser)
+ * @returns null when the account is there; the error to show when the backend can't answer
+ */
+export async function ensureSessionAccount(user: AuthUser): Promise<ApiError | null> {
+  const response = await getUser(user.id);
+  if (!response.success && response.status !== 404) return response;
+  if (!response.success || response.data.name !== user.name) redirect("/login?expired=1");
+  return null;
+}
+
+/**
+ * Change the name or the photo of an account (the account itself, or an admin) —
+ * PATCH /api/users/:id
+ * Used by the "Ajouter une propriété" form: a new "Photo de profil" becomes the photo
+ * of the account (see createPropertyAction in actions.ts).
+ *
+ * @param userId - id of the account
+ * @param body - the fields to change (picture: "/uploads/…" or null)
+ * @returns the user WITHOUT its email ({ id, name, picture, role }), or the error (403, 404)
+ */
+export async function updateUser(userId: number, body: UpdateUserBody): Promise<ApiResponse<AuthUser>> {
+  if (USE_MOCK) return fromMock(mock.updateUser(await getToken(), userId, body));
+  const response = await request<AuthUser>(`/api/users/${encodeURIComponent(userId)}`, "profile", "PATCH", body);
+  return mapData(response, withUserImage);
+}
 
 // ============================================================================
 //  PROPERTIES

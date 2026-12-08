@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import AddPropertyForm from "@/app/components/AddPropertyForm/AddPropertyForm"
 import Button from "@/app/components/Button/Button"
-import { getCurrentUser } from "@/app/lib/api"
+import { ensureSessionAccount, getCurrentUser } from "@/app/lib/api"
 
 export const metadata: Metadata = {
     title: "Ajouter une propriété"
@@ -14,6 +14,10 @@ export const metadata: Metadata = {
  */
 export default async function AddPropertyPage() {
     const user = await getCurrentUser()
+    // The account still exists in the backend (the free Render backend empties its database
+    // when it sleeps, the cookie stays): otherwise straight to the login page, before the form
+    // is filled for nothing. The form action checks it again (see createPropertyAction)
+    if (user) await ensureSessionAccount(user)
 
     return (
         <main className="mx-auto w-full max-w-[1200px] px-4 pt-[26px] pb-2.5 lg:pt-10 lg:pb-10">

@@ -137,3 +137,90 @@ describe("request (appels au backend)", () => {
         expect(redirect).not.toHaveBeenCalled()
     })
 })
+
+describe("updateUser (photo du compte, PATCH /api/users/:id)", () => {
+    it("envoie la nouvelle photo avec le token, et renvoie l'adresse complète de l'image", async () => {
+        cookieStore.token = "abc"
+        const fetch = backend({
+            "/api/users/13": [200, { id: 13, name: "Léa", picture: "/uploads/lea.png", role: "owner" }],
+        })
+
+        const response = await api.updateUser(13, { picture: "/uploads/lea.png" })
+
+        const [, init] = fetch.mock.calls[0]
+        expect(init?.method).toBe("PATCH")
+        expect(init?.headers).toMatchObject({ Authorization: "Bearer abc", "Content-Type": "application/json" })
+        expect(JSON.parse(String(init?.body))).toEqual({ picture: "/uploads/lea.png" })
+        expect(response).toEqual({
+            success: true,
+            data: { id: 13, name: "Léa", picture: `${API}/uploads/lea.png`, role: "owner" },
+        })
+    })
+
+    it("compte disparu (base du backend remise à zéro) : message en français", async () => {
+        cookieStore.token = "abc"
+        backend({ "/api/users/13": [404, { error: "User not found" }] })
+
+        const response = await api.updateUser(13, { picture: null })
+
+        expect(response).toMatchObject({ success: false, status: 404, message: "Votre compte n'existe plus : reconnectez-vous" })
+    })
+})
+
+describe("accountStorageId (clé des favoris et des messages dans localStorage)", () => {
+    it("dépend de l'email, pas de l'id : un nouveau compte qui reçoit le même id n'a pas la même clé", () => {
+        const ancien = api.accountStorageId({ id: 13, email: "alice@kasa.fr" })
+        const nouveau = api.accountStorageId({ id: 13, email: "bruno@kasa.fr" })
+
+        expect(ancien).toMatch(/^[0-9a-f]{16}$/)
+        expect(nouveau).not.toBe(ancien)
+    })
+
+    it("même email (majuscules ou espaces compris) : même clé, même après une remise à zéro des ids", () => {
+        expect(api.accountStorageId({ id: 13, email: "alice@kasa.fr" })).toBe(
+            api.accountStorageId({ id: 27, email: " Alice@Kasa.fr " })
+        )
+    })
+
+    it("n'écrit pas l'email en clair dans la clé", () => {
+        expect(api.accountStorageId({ id: 13, email: "alice@kasa.fr" })).not.toContain("alice")
+    })
+
+    it("sans email : l'id, comme avant", () => {
+        expect(api.accountStorageId({ id: 13, email: null })).toBe("13")
+    })
+})
+
+describe("ensureSessionAccount (le compte de la session existe encore dans le backend)", () => {
+    const LEA = { id: 13, name: "Léa", email: "lea@kasa.fr", picture: null, role: "owner" as const }
+
+    it("compte présent, même nom : rien à faire", async () => {
+        cookieStore.token = "abc"
+        backend({ "/api/users/13": [200, { id: 13, name: "Léa", picture: null, role: "owner" }] })
+
+        await expect(api.ensureSessionAccount(LEA)).resolves.toBeNull()
+        expect(redirect).not.toHaveBeenCalled()
+    })
+
+    it("compte effacé (base remise à zéro, token encore valide) : page de connexion ?expired=1", async () => {
+        cookieStore.token = "abc"
+        backend({ "/api/users/13": [404, { error: "User not found" }] })
+
+        await expect(api.ensureSessionAccount(LEA)).rejects.toThrow("NEXT_REDIRECT /login?expired=1")
+    })
+
+    it("l'id appartient maintenant à un autre compte : page de connexion ?expired=1", async () => {
+        cookieStore.token = "abc"
+        backend({ "/api/users/13": [200, { id: 13, name: "Bruno", picture: null, role: "owner" }] })
+
+        await expect(api.ensureSessionAccount(LEA)).rejects.toThrow("NEXT_REDIRECT /login?expired=1")
+    })
+
+    it("backend arrêté : renvoie l'erreur à afficher, sans déconnecter", async () => {
+        cookieStore.token = "abc"
+        vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")))
+
+        await expect(api.ensureSessionAccount(LEA)).resolves.toMatchObject({ success: false, status: 0, message: NETWORK_ERROR_MESSAGE })
+        expect(redirect).not.toHaveBeenCalled()
+    })
+})
