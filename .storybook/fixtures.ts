@@ -8,7 +8,7 @@ import type { Property } from "@/app/lib/types"
 const S3 = "https://s3-eu-west-1.amazonaws.com/course.oc-static.com/projects/front-end-kasa-project"
 
 /** URL of a photo of the project: s3("accommodation-20-1.jpg") */
-export const s3 = (file: string) => `${S3}/${file}`
+const s3 = (file: string) => `${S3}/${file}`
 
 /** A host (owner of a property) */
 export const HOST = { id: 1, name: "Nathalie Jean", picture: s3("profile-picture-12.jpg") }

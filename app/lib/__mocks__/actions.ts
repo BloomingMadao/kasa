@@ -11,11 +11,9 @@ import type * as actions from "../actions"
 //  Its calls are shown in the Actions panel.
 // ============================================================================
 
-export type { AuthFormState, PropertyFormState, PropertyFormValues, RatingFormState } from "../actions"
+export type { AuthFormState, PropertyFormState, PropertyFormValues } from "../actions"
 
 export const loginAction = fn<typeof actions.loginAction>(async () => undefined).mockName("loginAction")
 export const registerAction = fn<typeof actions.registerAction>(async () => undefined).mockName("registerAction")
 export const logout = fn<typeof actions.logout>(async () => {}).mockName("logout")
 export const createPropertyAction = fn<typeof actions.createPropertyAction>(async () => undefined).mockName("createPropertyAction")
-export const addRatingAction = fn<typeof actions.addRatingAction>(async () => undefined).mockName("addRatingAction")
-export const toggleFavoriteAction = fn<typeof actions.toggleFavoriteAction>(async () => ({})).mockName("toggleFavoriteAction")

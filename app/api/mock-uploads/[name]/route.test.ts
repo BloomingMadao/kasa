@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest"
 
 // Unit tests of the images "uploaded" in mock mode: uploadImage (mock-api.ts) keeps them
-// in memory, GET /api/mock-uploads/<file name> shows them, deleteImages forgets them.
+// in memory, GET /api/mock-uploads/<file name> shows them.
 
 // No mock delay; connection() (Next.js) only works during a real request: replaced
 vi.hoisted(() => {
@@ -14,7 +14,7 @@ vi.mock("next/server", async (importOriginal) => ({
     connection: async () => {},
 }))
 
-import { deleteImages, login, uploadImage } from "@/app/lib/mock-api"
+import { login, uploadImage } from "@/app/lib/mock-api"
 import { MOCK_PASSWORD } from "@/app/lib/mock-data"
 import { GET } from "./route"
 
@@ -59,15 +59,6 @@ describe("images en mode mock", () => {
     it("nom inconnu : 404", async () => {
         const response = await show("1700000000000-inconnu.jpg")
         expect(response.status).toBe(404)
-    })
-
-    it("deleteImages l'oublie : 404 ensuite", async () => {
-        const { url, name } = await upload(image("chambre.jpg", "image/jpeg"))
-
-        const response = await deleteImages(await ownerToken(), { url })
-
-        expect(response.success && response.data.deleted).toEqual([name])
-        expect((await show(name)).status).toBe(404)
     })
 
     it("au-delà de 50 Mo gardés, les images les plus anciennes sont oubliées", async () => {
