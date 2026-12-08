@@ -121,13 +121,13 @@ export default function AuthForm({ isLogin = false }: AuthFormProps) {
                 />
             )}
 
-            {/* Mobile mockups: 230 px wide, 38 px under the last field (22 px gap + 16 px).
+            {/* Mockups: 230 px wide, about 38 px under the last field (gap of the form + 16 px).
                 While the form is being sent (isPending): grey disabled button (no second click),
                 the Spinner turns before the text, 10 px apart (gap of .button) */}
             <Button
                 type="submit"
                 variant={isPending ? "disabled" : "enable"}
-                className="max-lg:mt-4 max-lg:w-[230px]"
+                className="mt-4 w-[230px]"
             >
                 {isPending && <Spinner />}
                 {isLogin

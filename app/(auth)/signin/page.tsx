@@ -31,8 +31,8 @@ export default function Signin(){
                 <p className="text-center text-[14px] max-lg:leading-5">Cr&eacute;ez votre compte et commencez à voyager autrement&nbsp;: r&eacute;servez des <br className="max-lg:hidden"/>logements uniques, d&eacute;couvrez de nouvelles destinations et partagez vos <br className="max-lg:hidden"/>propres lieux avec d’autres voyageurs.</p>
             </div>
             <AuthForm />
-            {/* Mobile mockup: 20 px between the button and the link (38 px gap of the card - 18 px) */}
-            <div className="flex w-full max-w-[360px] flex-col items-center gap-[12px] max-lg:-mt-[18px]">
+            {/* Mockups: 20 px between the button and the link (38 px gap of the card - 18 px) */}
+            <div className="flex w-full max-w-[360px] flex-col items-center gap-[12px] -mt-[18px]">
                 {/* &nbsp; before "?": the "?" never goes alone to the next line (narrow screens) */}
                 <Link href={"/login"}>D&eacute;j&agrave; membre&nbsp;? <span>Se connecter</span></Link>
             </div>

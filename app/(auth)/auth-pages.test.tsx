@@ -48,4 +48,10 @@ describe("Page d'inscription (/signin)", () => {
         expect(screen.getByRole("button", { name: "S’inscrire" })).toBeInTheDocument()
         expect(screen.getByRole("link", { name: /Se connecter/ })).toHaveAttribute("href", "/login")
     })
+
+    it("comme les maquettes d'inscription : pas de lien « Mot de passe oublié »", () => {
+        render(<Signin />)
+
+        expect(screen.queryByRole("link", { name: "Mot de passe oublié" })).not.toBeInTheDocument()
+    })
 })

@@ -1,5 +1,8 @@
 import type { Metadata } from "next"
+import Footer from "@/app/components/Footer/Footer"
+import Header from "@/app/components/Header/Header"
 import NotFoundActions from "@/app/components/NotFoundActions/NotFoundActions"
+import { getCurrentUser } from "@/app/lib/api"
 
 /**
  * Tab title: "Kasa | Page introuvable" (template of app/layout.tsx).
@@ -13,9 +16,17 @@ export const metadata: Metadata = { title: "Page introuvable" }
  * a Client Component. A Server Component can display a Client Component, as long as
  * it doesn't pass it a function.
  * `<main>`: the root layout has none, and each page needs one (main content landmark).
+ * Header and Footer, like the mockups of the 404 page (desktop and mobile). This file is shown
+ * inside the root layout only (app/layout.tsx), not inside (protected)/layout.tsx: it has to add
+ * them itself. The fragment <> adds no element: they stay direct children of `<body>`.
+ * async: the Header needs to know if the visitor is logged in (cookie of the session).
  */
-export default function NotFound() {
+export default async function NotFound() {
+  const user = await getCurrentUser()
+
   return (
+    <>
+      <Header loggedIn={user !== null} />
       <main className="flex flex-1 flex-col items-center justify-center gap-[40px] px-4 py-8">
         <div className="flex flex-col items-center">
           {/* Mockup: Inter Black (900) 100 px, red-main (h1 of globals.css),
@@ -32,5 +43,7 @@ export default function NotFound() {
         </div>
         <NotFoundActions />
       </main>
+      <Footer />
+    </>
   )
 }

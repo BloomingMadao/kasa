@@ -169,7 +169,7 @@ Avec le backend local (`USE_MOCK=false`, `URL_API=http://localhost:8000`), les p
 
 ### Tests unitaires : `pnpm test`
 
-220 tests (Vitest, React Testing Library, jsdom). Chaque fichier de test est à côté du fichier qu'il teste (`Composant.test.tsx`, `actions.test.ts`…). Ils couvrent :
+222 tests (Vitest, React Testing Library, jsdom). Chaque fichier de test est à côté du fichier qu'il teste (`Composant.test.tsx`, `actions.test.ts`…). Ils couvrent :
 
 - les Server Actions (connexion, inscription, ajout d'un logement) et leurs messages d'erreur ;
 - les appels au backend (`api.ts`) : envoi du token, logement introuvable, backend arrêté, session expirée ;
@@ -200,7 +200,7 @@ pnpm exec playwright install chromium
 
 ```
 app/
-├── (auth)/              connexion et inscription
+├── (auth)/              connexion et inscription (sans en-tête, avec pied de page)
 ├── (protected)/         pages avec en-tête et pied de page
 │   ├── homepage/
 │   ├── property/[slug]/ fiche d'un logement
@@ -336,7 +336,7 @@ Create a `.env` file there with `PORT=8000` and `JWT_SECRET=<your secret>`, then
 | `pnpm dev` | Development server |
 | `pnpm build` / `pnpm start` | Production build, then run it |
 | `pnpm lint` | ESLint |
-| `pnpm test` | Unit tests (220 tests) |
+| `pnpm test` | Unit tests (222 tests) |
 | `pnpm test:watch` | Unit tests, run again on every change |
 | `pnpm storybook` | Storybook on http://localhost:6006 |
 | `pnpm build-storybook` | Static Storybook in `storybook-static/` |

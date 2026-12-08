@@ -39,8 +39,8 @@ export default async function Login({ searchParams }: PageProps<"/login">){
                 <Alert variant="info" message="Votre session a expiré&nbsp;: reconnectez-vous." className="max-w-[360px]" />
             )}
             <AuthForm isLogin />
-            {/* Mobile mockup: 20 px between the button and the links (38 px gap of the card - 18 px) */}
-            <div className="flex w-full max-w-[360px] flex-col items-center gap-[12px] max-lg:-mt-[18px]">
+            {/* Mockups: 20 px between the button and the links (38 px gap of the card - 18 px) */}
+            <div className="flex w-full max-w-[360px] flex-col items-center gap-[12px] -mt-[18px]">
                 <Link href={"#"}>Mot de passe oublié</Link>
                 {/* &nbsp; before "?": the "?" never goes alone to the next line (narrow screens) */}
                 <Link href={"/signin"}>Pas encore de compte&nbsp;? <span>Inscrivez-vous</span></Link>

@@ -85,7 +85,9 @@ export default async function Homepage(){
                 // minmax(0, 355px): 355 px max, narrower if the screen is too small.
                 // Mobile mockup: 1 column, the whole width (358 px on a 390 px screen).
                 // 2 columns from 768 px (md:), 3 from 1024 px (lg:)
-                <ul className="grid w-full grid-cols-1 justify-center gap-6 md:grid-cols-[repeat(2,minmax(0,355px))] lg:grid-cols-[repeat(3,minmax(0,355px))]">
+                // id="logements": the "Logements" button of the 404 page leads here (/homepage#logements).
+                // scroll-mt-6: a little space above the cards when the page scrolls to them
+                <ul id="logements" className="grid w-full scroll-mt-6 grid-cols-1 justify-center gap-6 md:grid-cols-[repeat(2,minmax(0,355px))] lg:grid-cols-[repeat(3,minmax(0,355px))]">
                     {propertiesResponse.data.map((property, index) => (
                         <li key={property.id} className="flex">
                             {/* eager: the 3 cards of the 1st row are visible without scrolling */}
