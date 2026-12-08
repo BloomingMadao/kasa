@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { errorMessage, formatDate, formatPrice, galleryPictures, NETWORK_ERROR_MESSAGE, propertyUrl } from "./utils"
+import { describe, expect, it } from "vitest"
+import { errorMessage, formatPrice, galleryPictures, NETWORK_ERROR_MESSAGE, propertyUrl } from "./utils"
 
 // Unit tests of the small helpers of app/lib/utils.ts (French texts for the interface)
 
@@ -45,33 +45,6 @@ describe("formatPrice", () => {
 
     it("milliers séparés par une espace", () => {
         expect(formatPrice(1200)).toBe("1\u202f200€")
-    })
-})
-
-describe("formatDate", () => {
-    afterEach(() => {
-        vi.unstubAllEnvs()
-    })
-
-    it("date SQLite du backend (UTC, sans T ni Z) → date française", () => {
-        expect(formatDate("2026-11-26 13:56:34")).toBe("26 novembre 2026")
-    })
-
-    it("lue en heure UTC puis affichée à l'heure de Paris : 23 h 30 UTC le 30/11 = le 1er décembre", () => {
-        // On a computer in Tokyo: read as Tokyo time (no "Z"), it would be 15 h 30 in Paris, the 30th
-        vi.stubEnv("TZ", "Asia/Tokyo")
-
-        expect(formatDate("2026-11-30 23:30:00")).toBe("1 décembre 2026")
-    })
-
-    it("date ISO complète : lue telle quelle", () => {
-        expect(formatDate("2026-07-14T10:00:00Z")).toBe("14 juillet 2026")
-    })
-
-    it("pas de date : texte vide", () => {
-        expect(formatDate(null)).toBe("")
-        expect(formatDate(undefined)).toBe("")
-        expect(formatDate("")).toBe("")
     })
 })
 

@@ -7,7 +7,7 @@
  * ============================================================================
  */
 
-import type { Property, PropertyDetail, Role } from "./types";
+import type { Property, PropertyDetail } from "./types";
 
 // ----------------------------------------------------------------------------
 // Error messages
@@ -27,11 +27,6 @@ const BACKEND_MESSAGES: Record<string, string> = {
   "password must be at least 6 characters": "Le mot de passe doit contenir au moins 6 caractères",
   "title is required": "Le titre est obligatoire",
   "host_id or host{name,picture} is required": "L'hôte du logement est obligatoire",
-  "user_id is required": "L'auteur de l'avis est obligatoire",
-  "User not found": "Ce compte n'existe pas ou plus",
-  "No fields to update": "Aucune modification à enregistrer",
-  "invalid role": "Ce rôle n'existe pas",
-  "forbidden to set admin role": "Seul un administrateur peut donner le rôle administrateur",
   "File too large": "L'image ne doit pas dépasser 10 Mo",
   "Database not ready": "Le serveur démarre, réessayez dans quelques secondes",
 };
@@ -55,24 +50,10 @@ const CONTEXT_MESSAGES = {
     400: "Données d'inscription invalides",
     409: "Un compte existe déjà avec cet email",
   },
-  resetPassword: {
-    400: "Le lien de réinitialisation est invalide ou a expiré",
-  },
   property: {
     403: "Seuls les propriétaires peuvent ajouter ou modifier un logement",
     404: "Ce logement n'existe pas ou plus",
     409: "Un logement existe déjà avec cet identifiant",
-  },
-  rating: {
-    400: "La note doit être un nombre entier entre 1 et 5",
-    404: "Ce logement n'existe pas ou plus",
-  },
-  favorite: {
-    404: "Ce logement n'existe pas ou plus",
-  },
-  user: {
-    404: "Cet utilisateur n'existe pas",
-    409: "Cet utilisateur existe déjà",
   },
   upload: {
     400: "Le fichier doit être une image",
@@ -109,13 +90,6 @@ export function errorMessage(status: number, context?: ErrorContext, backendErro
 // Display
 // ----------------------------------------------------------------------------
 
-/** Example: ROLE_LABELS["owner"] → "Propriétaire" */
-export const ROLE_LABELS: Record<Role, string> = {
-  owner: "Propriétaire",
-  client: "Voyageur",
-  admin: "Administrateur",
-};
-
 /**
  * Price of a night, written like the mockups ("100€": no space before "€").
  * Example: formatPrice(95) → "95€", formatPrice(89.5) → "89,50€" (2 decimals when there are
@@ -131,25 +105,6 @@ export function formatPrice(price: number): string {
     maximumFractionDigits: 2,
   });
   return `${amount}€`;
-}
-
-/**
- * Example: formatDate("2026-11-26 13:56:34") → "26 novembre 2026"
- * (The backend gives the dates of SQLite, in UTC time and without "T" nor "Z":
- * they are completed so that every browser reads them the same way)
- *
- * @param date - date given by the backend
- * @returns the date in French, or "" when there is none
- */
-export function formatDate(date: string | null | undefined): string {
-  if (!date) return "";
-  const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(date) ? `${date.replace(" ", "T")}Z` : date;
-  return new Date(iso).toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
 }
 
 /**

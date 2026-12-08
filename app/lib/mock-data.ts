@@ -9,15 +9,14 @@
  *    - + 2 demo properties (end of the list), ONLY here: an example of how the backend
  *      makes the slugs unique. Their URLs give a 404 with the real backend
  *    - their 12 hosts (users without email or password: they can't log in)
- *    - no rating and no favorite, like the backend when it starts
  *  + 3 demo accounts to log in (the backend has none: there, sign up with /signin).
  *
  *  👉 You can freely edit, add or delete data here:
  *     it's YOUR playground for testing how the app displays things
- *     (e.g. add ratings to see the comments of a property).
+ *     (e.g. change a rating_avg to see the badge of the host card).
  *
  *  ⚠️ Changes made WHILE the app is running (sign up, new property,
- *     new rating, favorite...) are kept in memory, then lost when
+ *     uploaded image...) are kept in memory, then lost when
  *     you restart "pnpm dev" or edit a file. That's expected.
  * ============================================================================
  */
@@ -71,24 +70,6 @@ export interface MockProperty {
   pictures: string[];
   equipments: string[];
   tags: string[];
-}
-
-/** ratings */
-export interface MockRating {
-  id: number;
-  property_id: string;
-  user_id: number;
-  score: number;
-  comment: string | null;
-  /** like SQLite: "2026-11-26 13:56:34" (UTC) */
-  created_at: string;
-}
-
-/** favorites */
-export interface MockFavorite {
-  user_id: number;
-  property_id: string;
-  created_at: string;
 }
 
 // ----------------------------------------------------------------------------
@@ -467,14 +448,3 @@ export const properties: MockProperty[] = [
     tags: ["Démo", "Slug"],
   },
 ];
-
-// ----------------------------------------------------------------------------
-// Ratings and favorites: none, like the backend when it starts
-// (example: { id: 1, property_id: "c67ab8a7", user_id: 14, score: 4, comment: "Très bien", created_at: "2026-11-20 10:00:00" })
-// ----------------------------------------------------------------------------
-
-/** Ratings given in mock mode (empty at start, kept in memory) */
-export const ratings: MockRating[] = [];
-
-/** Favorites of the mock (empty at start, kept in memory) */
-export const favorites: MockFavorite[] = [];

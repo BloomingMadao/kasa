@@ -24,9 +24,6 @@ vi.mock("@/app/lib/api", () => ({
     // Also imported by actions.ts, not used here
     login: vi.fn(),
     register: vi.fn(),
-    addRating: vi.fn(),
-    addFavorite: vi.fn(),
-    removeFavorite: vi.fn(),
     TOKEN_COOKIE_NAME: "token",
     USER_COOKIE_NAME: "user",
 }))

@@ -18,9 +18,6 @@ import {
   login,
   register,
   createProperty,
-  addRating,
-  addFavorite,
-  removeFavorite,
   getCurrentUser,
   TOKEN_COOKIE_NAME,
   USER_COOKIE_NAME,
@@ -149,7 +146,7 @@ export async function registerAction(
   }
 
   // 3. Call the API. The backend only has a "name" field: we put "Prénom Nom" in it
-  //    (it's the name shown on the site, e.g. under a rating)
+  //    (it's the name shown on the site, e.g. in the messaging and on the host card)
   const response = await register({
     name: `${firstname} ${lastname}`,
     email,
@@ -318,77 +315,3 @@ export async function createPropertyAction(
   redirect(`${propertyUrl(response.data)}?added=1`);
 }
 
-/** What the rating action returns to the form (success OR error) */
-export type RatingFormState =
-  | {
-      success: boolean; // true = rating added (e.g. "Merci pour votre avis"), false = error
-      message: string;
-      errors: string[];
-      values: Record<string, string>;
-    }
-  | undefined;
-
-/**
- * "Donner un avis" form of a property. Fields: score (1 to 5), comment.
- * The id of the property is given with bind, in the client component of the form:
- *   useActionState(addRatingAction.bind(null, propertyId), undefined)
- *
- * @param propertyId - id of the property (given with bind)
- * @param _previousState - state returned last time (not used, required by useActionState)
- * @param formData - fields score and comment
- * @returns the error, or success: true
- */
-export async function addRatingAction(
-  propertyId: string,
-  _previousState: RatingFormState,
-  formData: FormData
-): Promise<RatingFormState> {
-  // 1. Read the form fields
-  const score = Number(getText(formData, "score"));
-  const comment = getText(formData, "comment");
-  const values = { score: getText(formData, "score"), comment };
-
-  // 2. Check the score
-  if (!Number.isInteger(score) || score < 1 || score > 5) {
-    return { success: false, message: "Choisissez une note entre 1 et 5", errors: [], values };
-  }
-
-  // 3. The API needs the id of the author: it comes from the session, never from the form
-  //    (the backend doesn't check who sends the rating: never trust a user_id sent by the page)
-  const user = await getCurrentUser();
-  if (!user) {
-    return { success: false, message: "Connectez-vous pour donner votre avis", errors: [], values };
-  }
-
-  // 4. Call the API
-  const response = await addRating(propertyId, { user_id: user.id, score, ...(comment && { comment }) });
-  if (!response.success) {
-    return { success: false, message: response.message, errors: [], values };
-  }
-
-  // 5. Success: the page re-renders with the new average and the new rating
-  revalidatePath("/", "layout");
-  return { success: true, message: "Merci pour votre avis !", errors: [], values: {} };
-}
-
-/**
- * Heart of a property: adds it to the favorites of the logged-in user, or removes it.
- * Called from a client component, e.g.:
- *   const result = await toggleFavoriteAction(property.id, isFavorite)
- *   if (result.error) ... (show the message)
- *
- * @param propertyId - id of the property
- * @param isFavorite - true: it is a favorite now, so it is removed
- * @returns an empty object on success, otherwise { error } with the message to show
- */
-export async function toggleFavoriteAction(
-  propertyId: string,
-  isFavorite: boolean
-): Promise<{ error?: string }> {
-  const response = isFavorite ? await removeFavorite(propertyId) : await addFavorite(propertyId);
-  if (!response.success) return { error: response.message };
-
-  // The pages that show the hearts and the favorites list will re-render
-  revalidatePath("/", "layout");
-  return {};
-}

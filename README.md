@@ -166,7 +166,7 @@ Avec le backend local (`USE_MOCK=false`, `URL_API=http://localhost:8000`), les p
 
 ### Tests unitaires : `pnpm test`
 
-209 tests (Vitest, React Testing Library, jsdom). Chaque fichier de test est à côté du fichier qu'il teste (`Composant.test.tsx`, `actions.test.ts`…). Ils couvrent :
+204 tests (Vitest, React Testing Library, jsdom). Chaque fichier de test est à côté du fichier qu'il teste (`Composant.test.tsx`, `actions.test.ts`…). Ils couvrent :
 
 - les Server Actions (connexion, inscription, ajout d'un logement) et leurs messages d'erreur ;
 - les appels au backend (`api.ts`) : envoi du token, logement introuvable, backend arrêté, session expirée ;
@@ -212,7 +212,7 @@ app/
 ├── context/             FavoritesContext (favoris partagés par toutes les pages)
 ├── lib/
 │   ├── api.ts           seul accès aux données : mock ou backend selon USE_MOCK
-│   ├── mock-api.ts      les routes du backend, imitées
+│   ├── mock-api.ts      les routes du backend utilisées par le site, imitées
 │   ├── mock-data.ts     les données de démonstration
 │   ├── actions.ts       Server Actions des formulaires
 │   └── …                types, validation, messages, données structurées
@@ -333,7 +333,7 @@ Create a `.env` file there with `PORT=8000` and `JWT_SECRET=<your secret>`, then
 | `pnpm dev` | Development server |
 | `pnpm build` / `pnpm start` | Production build, then run it |
 | `pnpm lint` | ESLint |
-| `pnpm test` | Unit tests (209 tests) |
+| `pnpm test` | Unit tests (204 tests) |
 | `pnpm test:watch` | Unit tests, run again on every change |
 | `pnpm storybook` | Storybook on http://localhost:6006 |
 | `pnpm build-storybook` | Static Storybook in `storybook-static/` |
