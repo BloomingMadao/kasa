@@ -31,3 +31,9 @@ export const UnknownHost = meta.story({
     name: "Hôte inconnu",
     args: { host: undefined, rating: 0 },
 })
+
+/** The logged-in user is the host (e.g. a property they added): no contact buttons */
+export const OwnProperty = meta.story({
+    name: "Hôte = utilisateur connecté",
+    args: { isHost: true },
+})

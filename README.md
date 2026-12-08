@@ -166,7 +166,7 @@ Avec le backend local (`USE_MOCK=false`, `URL_API=http://localhost:8000`), les p
 
 ### Tests unitaires : `pnpm test`
 
-195 tests (Vitest, React Testing Library, jsdom). Chaque fichier de test est à côté du fichier qu'il teste (`Composant.test.tsx`, `actions.test.ts`…). Ils couvrent :
+209 tests (Vitest, React Testing Library, jsdom). Chaque fichier de test est à côté du fichier qu'il teste (`Composant.test.tsx`, `actions.test.ts`…). Ils couvrent :
 
 - les Server Actions (connexion, inscription, ajout d'un logement) et leurs messages d'erreur ;
 - les appels au backend (`api.ts`) : envoi du token, logement introuvable, backend arrêté, session expirée ;
@@ -176,7 +176,7 @@ Avec le backend local (`USE_MOCK=false`, `URL_API=http://localhost:8000`), les p
 
 ### Tests des stories : `pnpm test-storybook`
 
-Les 73 stories de Storybook sont lancées comme des tests, dans un vrai navigateur (Chromium, avec l'addon Vitest de Storybook). Chaque story doit s'afficher sans erreur, sa fonction `play` (les interactions) doit réussir, et axe ne doit trouver aucun problème d'accessibilité.
+Les 80 stories de Storybook sont lancées comme des tests, dans un vrai navigateur (Chromium, avec l'addon Vitest de Storybook). Chaque story doit s'afficher sans erreur, sa fonction `play` (les interactions) doit réussir, et axe ne doit trouver aucun problème d'accessibilité.
 
 La première fois, installez Chromium :
 
@@ -333,11 +333,11 @@ Create a `.env` file there with `PORT=8000` and `JWT_SECRET=<your secret>`, then
 | `pnpm dev` | Development server |
 | `pnpm build` / `pnpm start` | Production build, then run it |
 | `pnpm lint` | ESLint |
-| `pnpm test` | Unit tests (195 tests) |
+| `pnpm test` | Unit tests (209 tests) |
 | `pnpm test:watch` | Unit tests, run again on every change |
 | `pnpm storybook` | Storybook on http://localhost:6006 |
 | `pnpm build-storybook` | Static Storybook in `storybook-static/` |
-| `pnpm test-storybook` | The 73 stories tested in Chromium: render, interactions and accessibility (axe). First run `pnpm exec playwright install chromium` |
+| `pnpm test-storybook` | The 80 stories tested in Chromium: render, interactions and accessibility (axe). First run `pnpm exec playwright install chromium` |
 
 ### Deployment
 

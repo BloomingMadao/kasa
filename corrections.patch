@@ -1,0 +1,262 @@
+diff --git a/README.md b/README.md
+index 42f3c0c..2e68354 100644
+--- a/README.md
++++ b/README.md
+@@ -166,7 +166,7 @@ Avec le backend local (`USE_MOCK=false`, `URL_API=http://localhost:8000`), les p
+ 
+ ### Tests unitaires : `pnpm test`
+ 
+-195 tests (Vitest, React Testing Library, jsdom). Chaque fichier de test est à côté du fichier qu'il teste (`Composant.test.tsx`, `actions.test.ts`…). Ils couvrent :
++209 tests (Vitest, React Testing Library, jsdom). Chaque fichier de test est à côté du fichier qu'il teste (`Composant.test.tsx`, `actions.test.ts`…). Ils couvrent :
+ 
+ - les Server Actions (connexion, inscription, ajout d'un logement) et leurs messages d'erreur ;
+ - les appels au backend (`api.ts`) : envoi du token, logement introuvable, backend arrêté, session expirée ;
+@@ -176,7 +176,7 @@ Avec le backend local (`USE_MOCK=false`, `URL_API=http://localhost:8000`), les p
+ 
+ ### Tests des stories : `pnpm test-storybook`
+ 
+-Les 73 stories de Storybook sont lancées comme des tests, dans un vrai navigateur (Chromium, avec l'addon Vitest de Storybook). Chaque story doit s'afficher sans erreur, sa fonction `play` (les interactions) doit réussir, et axe ne doit trouver aucun problème d'accessibilité.
++Les 80 stories de Storybook sont lancées comme des tests, dans un vrai navigateur (Chromium, avec l'addon Vitest de Storybook). Chaque story doit s'afficher sans erreur, sa fonction `play` (les interactions) doit réussir, et axe ne doit trouver aucun problème d'accessibilité.
+ 
+ La première fois, installez Chromium :
+ 
+@@ -333,11 +333,11 @@ Create a `.env` file there with `PORT=8000` and `JWT_SECRET=<your secret>`, then
+ | `pnpm dev` | Development server |
+ | `pnpm build` / `pnpm start` | Production build, then run it |
+ | `pnpm lint` | ESLint |
+-| `pnpm test` | Unit tests (195 tests) |
++| `pnpm test` | Unit tests (209 tests) |
+ | `pnpm test:watch` | Unit tests, run again on every change |
+ | `pnpm storybook` | Storybook on http://localhost:6006 |
+ | `pnpm build-storybook` | Static Storybook in `storybook-static/` |
+-| `pnpm test-storybook` | The 73 stories tested in Chromium: render, interactions and accessibility (axe). First run `pnpm exec playwright install chromium` |
++| `pnpm test-storybook` | The 80 stories tested in Chromium: render, interactions and accessibility (axe). First run `pnpm exec playwright install chromium` |
+ 
+ ### Deployment
+ 
+diff --git a/app/(protected)/messaging/page.tsx b/app/(protected)/messaging/page.tsx
+index ed94e5f..2af1890 100644
+--- a/app/(protected)/messaging/page.tsx
++++ b/app/(protected)/messaging/page.tsx
+@@ -28,7 +28,8 @@ export default async function MessagingPage({ searchParams }: PageProps<"/messag
+     if (typeof property === "string") {
+         const response = await getProperty(property)
+         const host = response.success ? response.data.host : undefined
+-        if (host?.id !== undefined) {
++        // Not when the user is the host of this property: no conversation with yourself
++        if (host?.id !== undefined && host.id !== user?.id) {
+             newContact = { id: host.id, name: host.name ?? "Hôte", picture: host.picture ?? null }
+             propertyId = property
+         }
+diff --git a/app/(protected)/property/[slug]/page.tsx b/app/(protected)/property/[slug]/page.tsx
+index 7cde739..1a15643 100644
+--- a/app/(protected)/property/[slug]/page.tsx
++++ b/app/(protected)/property/[slug]/page.tsx
+@@ -9,9 +9,9 @@ import Icon from "@/app/components/Icon/Icon"
+ import JsonLd from "@/app/components/JsonLd/JsonLd"
+ import PropertyGallery from "@/app/components/PropertyGallery/PropertyGallery"
+ import Tag from "@/app/components/Tag/Tag"
+-import { getPropertyBySlug } from "@/app/lib/api"
++import { getCurrentUser, getPropertyBySlug } from "@/app/lib/api"
+ import { propertyJsonLd } from "@/app/lib/structured-data"
+-import { formatPrice } from "@/app/lib/utils"
++import { formatPrice, galleryPictures } from "@/app/lib/utils"
+ 
+ // URL of the page: /property/<slug>, e.g. /property/appartement-cosy (see propertyUrl in lib/utils.ts)
+ 
+@@ -72,6 +72,9 @@ export default async function PropertyDetailPage({ params, searchParams }: PageP
+     const property = response.data
+     const equipments = property.equipments ?? []
+     const tags = property.tags ?? []
++    // The logged-in user is the host (e.g. a property they added): no "Contacter l’hôte" (HostCard)
++    const user = await getCurrentUser()
++    const isHost = user !== null && property.host?.id === user.id
+ 
+     return (
+         // Mockup: 970 px wide on desktop (+ 16 px on each side on small screens).
+@@ -103,7 +106,9 @@ export default async function PropertyDetailPage({ params, searchParams }: PageP
+                 Desktop: 2 columns (616 px + 344 px, 10 px apart), 23 px under the line:
+                 photos then details on the left, host on the right (top of the 1st row) */}
+             <div className="mt-2.5 flex flex-col gap-2.5 lg:mt-[23px] lg:grid lg:grid-cols-[616px_344px] lg:items-start lg:gap-x-2.5 lg:gap-y-6">
+-                <PropertyGallery pictures={property.pictures ?? []} title={property.title} />
++                {/* galleryPictures: the cover first (a property added with the form only has it in
++                    "cover", not in "pictures": see lib/utils.ts) */}
++                <PropertyGallery pictures={galleryPictures(property)} title={property.title} />
+ 
+                 {/* Details card: white, 1 px grey-light border, 10 px corners.
+                     Text 24 px from the left and right edges, like in Figma (where the border is
+@@ -164,6 +169,7 @@ export default async function PropertyDetailPage({ params, searchParams }: PageP
+                     propertyId={property.id}
+                     host={property.host}
+                     rating={property.rating_avg}
++                    isHost={isHost}
+                     className="w-full max-w-[345px] lg:col-start-2 lg:row-start-1 lg:max-w-none"
+                 />
+             </div>
+diff --git a/app/components/HostCard/HostCard.stories.tsx b/app/components/HostCard/HostCard.stories.tsx
+index 708f375..431dc92 100644
+--- a/app/components/HostCard/HostCard.stories.tsx
++++ b/app/components/HostCard/HostCard.stories.tsx
+@@ -31,3 +31,9 @@ export const UnknownHost = meta.story({
+     name: "Hôte inconnu",
+     args: { host: undefined, rating: 0 },
+ })
++
++/** The logged-in user is the host (e.g. a property they added): no contact buttons */
++export const OwnProperty = meta.story({
++    name: "Hôte = utilisateur connecté",
++    args: { isHost: true },
++})
+diff --git a/app/components/HostCard/HostCard.test.tsx b/app/components/HostCard/HostCard.test.tsx
+index 91a1d1c..a65d83b 100644
+--- a/app/components/HostCard/HostCard.test.tsx
++++ b/app/components/HostCard/HostCard.test.tsx
+@@ -18,4 +18,12 @@ describe("HostCard (votre hôte)", () => {
+         expect(screen.getByText("Hôte inconnu")).toBeInTheDocument()
+         expect(screen.getByRole("link", { name: "Envoyer un message" })).toHaveAttribute("href", "/messaging?property=c67ab8a7")
+     })
++
++    it("l'utilisateur connecté est l'hôte : pas de bouton de contact, un texte à la place", () => {
++        render(<HostCard propertyId="c67ab8a7" host={{ id: 13, name: "Léa Propriétaire", picture: null }} isHost />)
++
++        expect(screen.getByText("Vous êtes l’hôte de ce logement.")).toBeInTheDocument()
++        expect(screen.queryByRole("link", { name: "Contacter l’hôte" })).not.toBeInTheDocument()
++        expect(screen.queryByRole("link", { name: "Envoyer un message" })).not.toBeInTheDocument()
++    })
+ })
+diff --git a/app/components/HostCard/HostCard.tsx b/app/components/HostCard/HostCard.tsx
+index e2df21f..689d842 100644
+--- a/app/components/HostCard/HostCard.tsx
++++ b/app/components/HostCard/HostCard.tsx
+@@ -11,17 +11,23 @@ type HostCardProps = {
+     host?: PropertyHost
+     /** Average rating of the property (0 = no rating: the badge is hidden) */
+     rating?: number
++    /**
++     * true when the logged-in user is the host of this property (e.g. a property they added):
++     * no contact buttons, nobody writes to themselves
++     */
++    isHost?: boolean
+     /** Extra classes on the card */
+     className?: string
+ }
+ 
+ /**
+- * "Votre hôte" card of the property page: photo, name, rating and the 2 contact buttons.
++ * "Votre hôte" card of the property page: photo, name, rating and the 2 contact buttons
++ * (a short text instead when the logged-in user is the host).
+  * Mockup: white, 1 px grey-light border, 10 px corners, content 24 px from the edges
+  * (1 px border + 23 px: in Figma the border is drawn inside the card).
+  * 22 px on top: the title's text is 28 px under the top edge, like in Figma.
+  */
+-export default function HostCard({ propertyId, host, rating = 0, className = "" }: HostCardProps) {
++export default function HostCard({ propertyId, host, rating = 0, isHost = false, className = "" }: HostCardProps) {
+     return (
+         <section className={`rounded-[10px] border border-grey-light bg-white px-[23px] pt-[22px] pb-6 ${className}`}>
+             <h2 className="text-[16px] leading-6 font-medium">Votre hôte</h2>
+@@ -53,18 +59,24 @@ export default function HostCard({ propertyId, host, rating = 0, className = ""
+                   open (the user chooses it)
+                 - "Envoyer un message": the messaging page with the conversation with the host open
+                   (created with the 1st message if there is none yet)
+-                Host without id (unknown): both only open the messaging page */}
+-            <div className="mt-6 flex flex-col gap-2">
+-                <Button href={`/messaging?property=${propertyId}`} className="w-full">
+-                    Contacter l’hôte
+-                </Button>
+-                <Button
+-                    href={`/messaging?property=${propertyId}${host?.id !== undefined ? `&c=${conversationId(host.id)}` : ""}`}
+-                    className="w-full"
+-                >
+-                    Envoyer un message
+-                </Button>
+-            </div>
++                Host without id (unknown): both only open the messaging page.
++                The logged-in user is the host (isHost): a short grey text instead of the buttons
++                (a conversation with yourself makes no sense) */}
++            {isHost ? (
++                <p className="mt-6 leading-5 text-grey-dark">Vous êtes l’hôte de ce logement.</p>
++            ) : (
++                <div className="mt-6 flex flex-col gap-2">
++                    <Button href={`/messaging?property=${propertyId}`} className="w-full">
++                        Contacter l’hôte
++                    </Button>
++                    <Button
++                        href={`/messaging?property=${propertyId}${host?.id !== undefined ? `&c=${conversationId(host.id)}` : ""}`}
++                        className="w-full"
++                    >
++                        Envoyer un message
++                    </Button>
++                </div>
++            )}
+         </section>
+     )
+ }
+diff --git a/app/lib/utils.test.ts b/app/lib/utils.test.ts
+index 7617d98..efbdfdf 100644
+--- a/app/lib/utils.test.ts
++++ b/app/lib/utils.test.ts
+@@ -1,5 +1,5 @@
+ import { afterEach, describe, expect, it, vi } from "vitest"
+-import { errorMessage, formatDate, formatPrice, NETWORK_ERROR_MESSAGE, propertyUrl } from "./utils"
++import { errorMessage, formatDate, formatPrice, galleryPictures, NETWORK_ERROR_MESSAGE, propertyUrl } from "./utils"
+ 
+ // Unit tests of the small helpers of app/lib/utils.ts (French texts for the interface)
+ 
+@@ -84,3 +84,23 @@ describe("propertyUrl", () => {
+         expect(propertyUrl({ slug: "a b/c" })).toBe("/property/a%20b%2Fc")
+     })
+ })
++
++describe("galleryPictures (photos de la fiche d'un logement)", () => {
++    it("logement ajouté avec le formulaire : la couverture (absente de pictures) passe en premier", () => {
++        expect(galleryPictures({ cover: "/uploads/cover.jpg", pictures: ["/uploads/a.jpg", "/uploads/b.png"] }))
++            .toEqual(["/uploads/cover.jpg", "/uploads/a.jpg", "/uploads/b.png"])
++    })
++
++    it("logement du seed : la couverture déjà dans pictures n'apparaît qu'une fois, en premier", () => {
++        expect(galleryPictures({ cover: "b.jpg", pictures: ["a.jpg", "b.jpg", "c.jpg"] }))
++            .toEqual(["b.jpg", "a.jpg", "c.jpg"])
++    })
++
++    it("sans couverture : les photos telles quelles", () => {
++        expect(galleryPictures({ cover: null, pictures: ["a.jpg"] })).toEqual(["a.jpg"])
++    })
++
++    it("sans photo du tout : une liste vide (le cadre gris de la galerie)", () => {
++        expect(galleryPictures({ cover: null })).toEqual([])
++    })
++})
+diff --git a/app/lib/utils.ts b/app/lib/utils.ts
+index 5c848fd..a48a1c1 100644
+--- a/app/lib/utils.ts
++++ b/app/lib/utils.ts
+@@ -7,7 +7,7 @@
+  * ============================================================================
+  */
+ 
+-import type { Property, Role } from "./types";
++import type { Property, PropertyDetail, Role } from "./types";
+ 
+ // ----------------------------------------------------------------------------
+ // Error messages
+@@ -162,3 +162,20 @@ export function formatDate(date: string | null | undefined): string {
+ export function propertyUrl(property: Pick<Property, "slug">): string {
+   return `/property/${encodeURIComponent(property.slug)}`;
+ }
++
++/**
++ * Photos of the gallery of a property page: the cover first, then the other pictures.
++ * The 20 properties of the backend's seed have their cover in `pictures` (data/properties.json),
++ * but a property added with the form only has its "Image du logement" there: the backend
++ * keeps the "Image de couverture" in `cover` only. Without this, the cover chosen by the host
++ * would be on the card of the homepage but never on the page of the property.
++ * The cover is never shown twice (it is removed from the other pictures).
++ *
++ * @param property - the property (its cover and its pictures)
++ * @returns the URLs of the photos, the cover first
++ */
++export function galleryPictures(property: Pick<PropertyDetail, "cover" | "pictures">): string[] {
++  const pictures = property.pictures ?? [];
++  if (!property.cover) return pictures;
++  return [property.cover, ...pictures.filter((url) => url !== property.cover)];
++}

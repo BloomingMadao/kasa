@@ -9,9 +9,9 @@ import Icon from "@/app/components/Icon/Icon"
 import JsonLd from "@/app/components/JsonLd/JsonLd"
 import PropertyGallery from "@/app/components/PropertyGallery/PropertyGallery"
 import Tag from "@/app/components/Tag/Tag"
-import { getPropertyBySlug } from "@/app/lib/api"
+import { getCurrentUser, getPropertyBySlug } from "@/app/lib/api"
 import { propertyJsonLd } from "@/app/lib/structured-data"
-import { formatPrice } from "@/app/lib/utils"
+import { formatPrice, galleryPictures } from "@/app/lib/utils"
 
 // URL of the page: /property/<slug>, e.g. /property/appartement-cosy (see propertyUrl in lib/utils.ts)
 
@@ -72,6 +72,9 @@ export default async function PropertyDetailPage({ params, searchParams }: PageP
     const property = response.data
     const equipments = property.equipments ?? []
     const tags = property.tags ?? []
+    // The logged-in user is the host (e.g. a property they added): no "Contacter l’hôte" (HostCard)
+    const user = await getCurrentUser()
+    const isHost = user !== null && property.host?.id === user.id
 
     return (
         // Mockup: 970 px wide on desktop (+ 16 px on each side on small screens).
@@ -103,7 +106,9 @@ export default async function PropertyDetailPage({ params, searchParams }: PageP
                 Desktop: 2 columns (616 px + 344 px, 10 px apart), 23 px under the line:
                 photos then details on the left, host on the right (top of the 1st row) */}
             <div className="mt-2.5 flex flex-col gap-2.5 lg:mt-[23px] lg:grid lg:grid-cols-[616px_344px] lg:items-start lg:gap-x-2.5 lg:gap-y-6">
-                <PropertyGallery pictures={property.pictures ?? []} title={property.title} />
+                {/* galleryPictures: the cover first (a property added with the form only has it in
+                    "cover", not in "pictures": see lib/utils.ts) */}
+                <PropertyGallery pictures={galleryPictures(property)} title={property.title} />
 
                 {/* Details card: white, 1 px grey-light border, 10 px corners.
                     Text 24 px from the left and right edges, like in Figma (where the border is
@@ -164,6 +169,7 @@ export default async function PropertyDetailPage({ params, searchParams }: PageP
                     propertyId={property.id}
                     host={property.host}
                     rating={property.rating_avg}
+                    isHost={isHost}
                     className="w-full max-w-[345px] lg:col-start-2 lg:row-start-1 lg:max-w-none"
                 />
             </div>

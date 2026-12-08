@@ -28,7 +28,8 @@ export default async function MessagingPage({ searchParams }: PageProps<"/messag
     if (typeof property === "string") {
         const response = await getProperty(property)
         const host = response.success ? response.data.host : undefined
-        if (host?.id !== undefined) {
+        // Not when the user is the host of this property: no conversation with yourself
+        if (host?.id !== undefined && host.id !== user?.id) {
             newContact = { id: host.id, name: host.name ?? "Hôte", picture: host.picture ?? null }
             propertyId = property
         }
