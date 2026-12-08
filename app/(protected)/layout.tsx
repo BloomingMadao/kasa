@@ -1,7 +1,7 @@
 import Header from "@/app/components/Header/Header"
 import Footer from "@/app/components/Footer/Footer"
 import { FavoritesProvider } from "@/app/context/FavoritesContext"
-import { getCurrentUser } from "@/app/lib/api"
+import { accountStorageId, getCurrentUser } from "@/app/lib/api"
 
 /**
  * Layout of the site pages (homepage, about, favorites, messaging, property…):
@@ -20,7 +20,8 @@ export default async function ProtectedLayout({ children }: LayoutProps<"/">) {
     return (
         <>
             <Header loggedIn={user !== null} />
-            <FavoritesProvider userId={user?.id ?? null}>{children}</FavoritesProvider>
+            {/* accountStorageId: a hash of the email, not the id (see app/lib/api.ts) */}
+            <FavoritesProvider userId={user ? accountStorageId(user) : null}>{children}</FavoritesProvider>
             <Footer />
         </>
     )

@@ -21,8 +21,11 @@ import { useConversations } from "@/app/lib/useConversations"
 export const SENT_ALERT_DURATION = 5000
 
 type MessagingProps = {
-    /** The logged-in user (author of the red messages) */
-    me: { id: number | null; name: string; picture: string | null }
+    /**
+     * The logged-in user (author of the red messages).
+     * id: key of the account in localStorage, accountStorageId(user) (app/lib/api.ts)
+     */
+    me: { id: number | string | null; name: string; picture: string | null }
     /** Conversation asked in the URL (?c=host-3), null if none */
     selectedId: string | null
     /**

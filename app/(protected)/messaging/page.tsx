@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Messaging from "@/app/components/Messaging/Messaging"
-import { getCurrentUser, getProperty } from "@/app/lib/api"
+import { accountStorageId, getCurrentUser, getProperty } from "@/app/lib/api"
 import type { Contact } from "@/app/lib/messages"
 
 export const metadata: Metadata = {
@@ -40,7 +40,8 @@ export default async function MessagingPage({ searchParams }: PageProps<"/messag
         // Desktop: the block centered, 40 px under the header and above the footer
         <main className="flex flex-1 flex-col lg:px-4 lg:py-10">
             <Messaging
-                me={{ id: user?.id ?? null, name: user?.name ?? "Vous", picture: user?.picture ?? null }}
+                // id: key of the account in localStorage (a hash of its email, see app/lib/api.ts)
+                me={{ id: user ? accountStorageId(user) : null, name: user?.name ?? "Vous", picture: user?.picture ?? null }}
                 selectedId={typeof c === "string" ? c : null}
                 newContact={newContact}
                 propertyId={propertyId}

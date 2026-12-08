@@ -18,11 +18,13 @@ import {
   login,
   register,
   createProperty,
+  ensureSessionAccount,
   getCurrentUser,
+  updateUser,
   TOKEN_COOKIE_NAME,
   USER_COOKIE_NAME,
 } from "@/app/lib/api";
-import type { ApiError, AuthData } from "@/app/lib/types";
+import type { ApiError, AuthData, AuthUser } from "@/app/lib/types";
 import { propertyUrl } from "@/app/lib/utils";
 import { EQUIPMENTS, MAX_PICTURES, MAX_TAG_LENGTH, POSTAL_CODE_REGEX } from "@/app/lib/property-form";
 
@@ -69,6 +71,13 @@ async function saveSession({ token, user }: AuthData): Promise<void> {
   };
   cookieStore.set(TOKEN_COOKIE_NAME, token, options);
   cookieStore.set(USER_COOKIE_NAME, JSON.stringify(user), options);
+}
+
+/** Saves the user again (e.g. its new photo), with the token of the session: the name and
+ *  the photo shown by the site (messaging, "Ajouter une propriété") are read in this cookie */
+async function saveUser(user: AuthUser): Promise<void> {
+  const token = (await cookies()).get(TOKEN_COOKIE_NAME)?.value;
+  if (token) await saveSession({ token, user });
 }
 
 /** Turns an API error into a state for the form */
@@ -282,15 +291,36 @@ export async function createPropertyAction(
     return { message: "Le logement n'a pas pu être ajouté", errors, values };
   }
 
-  // 4. The host: the account itself if its name and photo were left as they were (host_id).
-  //    Otherwise host { name, picture }: the backend finds the user with this name and photo,
-  //    or creates one
-  const isAccount = values.hostName === user.name && hostPicture === (user.picture ?? "");
+  // 4. The account of the session still exists in the backend (the free Render backend empties
+  //    its database when it sleeps, the cookie stays): otherwise back to the login page
+  //    (?expired=1), see ensureSessionAccount in api.ts
+  const accountProblem = await ensureSessionAccount(user);
+  if (accountProblem) {
+    return { message: accountProblem.message, errors: [], values };
+  }
+
+  // 5. The host. Name of the account left as it was: the account itself is the host (host_id),
+  //    even if "Photo de profil" was changed. This field is the photo of the account: a new one
+  //    (or none) is saved to the account first (PATCH /api/users/:id), then in its cookie.
+  //    (Before: a new photo made host { name, picture }, so the backend created ANOTHER user
+  //    with the same name: the account was no longer the host of its own property, and its page
+  //    offered "Contacter l'hôte" to write to… itself.)
+  //    Another name: host { name, picture }, the backend finds the user with this name and photo,
+  //    or creates one (a host who isn't the account, e.g. a relative)
+  const isAccount = values.hostName === user.name;
+  if (isAccount && hostPicture !== (user.picture ?? "")) {
+    const updated = await updateUser(user.id, { picture: hostPicture || null });
+    if (!updated.success) {
+      return { message: updated.message, errors: [], values };
+    }
+    // The backend answers without the email: the one of the session is kept
+    await saveUser({ ...user, ...updated.data, email: user.email });
+  }
   const host = isAccount
     ? { host_id: user.id }
     : { host: { name: values.hostName, ...(hostPicture && { picture: hostPicture }) } };
 
-  // 5. Call the API. The backend has only one "location" field: "Paris 17e (75017)"
+  // 6. Call the API. The backend has only one "location" field: "Paris 17e (75017)"
   const response = await createProperty({
     title: values.title,
     description: values.description,
@@ -303,12 +333,12 @@ export async function createPropertyAction(
     ...host,
   });
 
-  // 6. Error: send back the message, the form keeps what was typed
+  // 7. Error: send back the message, the form keeps what was typed
   if (!response.success) {
     return { message: response.message, errors: [], values };
   }
 
-  // 7. Success: the pages that display properties will need to re-render,
+  // 8. Success: the pages that display properties will need to re-render,
   //    then go to the page of the new property (the API returns it, with its slug).
   //    ?added=1: the page shows "Votre logement a bien été ajouté" (FlashAlert)
   revalidatePath("/", "layout");

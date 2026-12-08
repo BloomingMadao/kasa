@@ -158,3 +158,13 @@ export interface CreatePropertyBody {
   equipments?: string[];
   tags?: string[];
 }
+
+/**
+ * PATCH /api/users/:id (the account itself, or an admin).
+ * The backend answers the user WITHOUT its email: { id, name, picture, role }
+ */
+export interface UpdateUserBody {
+  name?: string;
+  /** "/uploads/…" given by /api/upload, or null to remove the photo */
+  picture?: string | null;
+}

@@ -5,9 +5,16 @@ import type { AuthUser } from "@/app/lib/types"
 // "Ajouter une propriété" form. Without Next.js and without backend: what it calls is
 // replaced by fakes (vi.fn) whose answer each test chooses.
 
-const { createProperty, getCurrentUser, redirect, revalidatePath } = vi.hoisted(() => ({
+const { createProperty, ensureSessionAccount, getCurrentUser, updateUser, cookieStore, redirect, revalidatePath } = vi.hoisted(() => ({
     createProperty: vi.fn(),
+    ensureSessionAccount: vi.fn(),
     getCurrentUser: vi.fn(),
+    updateUser: vi.fn(),
+    // The cookies of the session (next/headers): the token, and what the action saves
+    cookieStore: {
+        get: vi.fn((name: string) => (name === "token" ? { value: "jwt-de-lea" } : undefined)),
+        set: vi.fn(),
+    },
     // Like the real redirect(): stops the action by throwing an error
     redirect: vi.fn((url: string) => {
         throw new Error(`NEXT_REDIRECT ${url}`)
@@ -15,12 +22,14 @@ const { createProperty, getCurrentUser, redirect, revalidatePath } = vi.hoisted(
     revalidatePath: vi.fn(),
 }))
 
-vi.mock("next/headers", () => ({ cookies: vi.fn() }))
+vi.mock("next/headers", () => ({ cookies: async () => cookieStore }))
 vi.mock("next/navigation", () => ({ redirect }))
 vi.mock("next/cache", () => ({ revalidatePath }))
 vi.mock("@/app/lib/api", () => ({
     createProperty,
+    ensureSessionAccount,
     getCurrentUser,
+    updateUser,
     // Also imported by actions.ts, not used here
     login: vi.fn(),
     register: vi.fn(),
@@ -70,6 +79,8 @@ function sentBody() {
 
 beforeEach(() => {
     getCurrentUser.mockResolvedValue(ACCOUNT)
+    // The account of the session still exists in the backend
+    ensureSessionAccount.mockResolvedValue(null)
     createProperty.mockResolvedValue({ success: true, data: { id: "ab12cd34", slug: "loft-lumineux" } })
 })
 
@@ -109,10 +120,73 @@ describe("createPropertyAction (ajouter une propriété)", () => {
         expect(sentBody().host_id).toBeUndefined()
     })
 
-    it("même nom mais photo retirée : un autre hôte, sans photo", async () => {
+    it("même nom, nouvelle photo : le compte reste l'hôte, la photo devient celle du compte", async () => {
+        updateUser.mockResolvedValue({
+            success: true,
+            // The backend answers without the email
+            data: { id: 13, name: "Léa Propriétaire", picture: "http://localhost:8000/uploads/5-lea.png", role: "owner" },
+        })
+
+        await expect(
+            createPropertyAction(undefined, form({ hostPicture: "/uploads/5-lea.png" }))
+        ).rejects.toThrow("NEXT_REDIRECT")
+
+        // PATCH /api/users/13 with the new photo, THEN the property with the account as host
+        expect(updateUser).toHaveBeenCalledWith(13, { picture: "/uploads/5-lea.png" })
+        expect(sentBody().host_id).toBe(13)
+        expect(sentBody().host).toBeUndefined()
+        // The cookie "user" is saved again: new photo, email of the session kept
+        const savedUser = cookieStore.set.mock.calls.find(([name]) => name === "user")?.[1]
+        expect(JSON.parse(savedUser)).toEqual({ ...ACCOUNT, picture: "http://localhost:8000/uploads/5-lea.png" })
+    })
+
+    it("même nom, photo retirée : le compte reste l'hôte, sans photo", async () => {
+        updateUser.mockResolvedValue({ success: true, data: { ...ACCOUNT, email: undefined, picture: null } })
+
         await expect(createPropertyAction(undefined, form({ hostPicture: undefined }))).rejects.toThrow("NEXT_REDIRECT")
 
-        expect(sentBody().host).toEqual({ name: "Léa Propriétaire" })
+        expect(updateUser).toHaveBeenCalledWith(13, { picture: null })
+        expect(sentBody().host_id).toBe(13)
+    })
+
+    it("nom et photo du compte inchangés : aucune mise à jour du compte", async () => {
+        await expect(createPropertyAction(undefined, form())).rejects.toThrow("NEXT_REDIRECT")
+
+        expect(updateUser).not.toHaveBeenCalled()
+        expect(cookieStore.set).not.toHaveBeenCalled()
+    })
+
+    it("compte effacé par une remise à zéro du backend : page de connexion, rien n'est envoyé", async () => {
+        // Like the real one: redirect() to /login?expired=1 (it throws)
+        ensureSessionAccount.mockImplementation(async () => redirect("/login?expired=1"))
+
+        await expect(
+            createPropertyAction(undefined, form({ hostPicture: "/uploads/5-lea.png" }))
+        ).rejects.toThrow("NEXT_REDIRECT /login?expired=1")
+
+        expect(ensureSessionAccount).toHaveBeenCalledWith(ACCOUNT)
+        expect(updateUser).not.toHaveBeenCalled()
+        expect(createProperty).not.toHaveBeenCalled()
+    })
+
+    it("backend injoignable pendant la vérification du compte : son message, ce qui a été tapé est gardé", async () => {
+        ensureSessionAccount.mockResolvedValue({ success: false, status: 0, message: "Une erreur est survenue, veuillez réessayer ultérieurement" })
+
+        const state = await createPropertyAction(undefined, form())
+
+        expect(state?.message).toBe("Une erreur est survenue, veuillez réessayer ultérieurement")
+        expect(state?.values.title).toBe("Loft lumineux")
+        expect(createProperty).not.toHaveBeenCalled()
+    })
+
+    it("photo du compte refusée par le backend : son message, le logement n'est pas créé", async () => {
+        updateUser.mockResolvedValue({ success: false, status: 404, message: "Votre compte n'existe plus\u00a0: reconnectez-vous" })
+
+        const state = await createPropertyAction(undefined, form({ hostPicture: "/uploads/5-lea.png" }))
+
+        expect(state?.message).toBe("Votre compte n'existe plus\u00a0: reconnectez-vous")
+        expect(state?.values.title).toBe("Loft lumineux")
+        expect(createProperty).not.toHaveBeenCalled()
     })
 
     it("formulaire vide : la liste de tout ce qui manque, rien n'est envoyé", async () => {
